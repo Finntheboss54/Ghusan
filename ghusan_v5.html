@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHUSAN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080810;--s1:rgba(14,14,24,0.96);--s2:rgba(20,20,34,0.92);--s3:rgba(30,30,48,0.88);
+  --ac:#ff3c5f;--g:#00e5a0;--b:#2979ff;--yl:#ffca28;--or:#ff7043;
+  --tx:#eeeef5;--mu:#5a5a7a;--sp:0.18s;
+  --rad:11px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);
+  overflow:hidden;height:100vh;width:100vw;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 55% 40% at 8% 8%,rgba(255,60,95,.07) 0%,transparent 55%),
+             radial-gradient(ellipse 45% 45% at 92% 88%,rgba(41,121,255,.06) 0%,transparent 55%);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.28;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--ac);}
+
+/* ── GLASS ── */
+.glass{background:var(--s1);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.05);box-shadow:0 8px 40px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.04);}
+
+/* ── ICONS (inline SVG helpers) ── */
+.ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ── BUTTONS ── */
+.btn{padding:10px 20px;border-radius:var(--rad);border:none;background:var(--ac);color:#fff;
+  cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.86rem;
+  transition:all var(--sp) ease;display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;white-space:nowrap;position:relative;overflow:hidden;}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 5px 18px rgba(255,60,95,.25);}
+.btn:active{transform:translateY(0);filter:brightness(1);}
+.btn-flat{background:var(--s2);border:1px solid rgba(255,255,255,.07);color:var(--tx);}
+.btn-flat:hover{background:var(--s3);box-shadow:none;filter:none;}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.07);color:var(--mu);}
+.btn-ghost:hover{color:var(--tx);background:rgba(255,255,255,.04);box-shadow:none;filter:none;}
+.btn-g{background:var(--g);color:#000;}.btn-g:hover{box-shadow:0 5px 18px rgba(0,229,160,.28);}
+.btn-b{background:var(--b);color:#fff;}.btn-b:hover{box-shadow:0 5px 18px rgba(41,121,255,.28);}
+.btn-yl{background:var(--yl);color:#000;}.btn-yl:hover{box-shadow:0 5px 18px rgba(255,202,40,.28);}
+.btn-danger{background:rgba(255,60,95,.08);border:1px solid rgba(255,60,95,.22);color:var(--ac);}
+.btn-danger:hover{background:var(--ac);color:#fff;box-shadow:0 5px 18px rgba(255,60,95,.28);filter:none;}
+.btn-sm{padding:6px 13px;font-size:.78rem;border-radius:7px;}
+.btn-icon{width:34px;height:34px;padding:0;border-radius:9px;}
+
+/* ── INPUTS ── */
+.inp{width:100%;padding:11px 15px;border-radius:9px;border:1px solid rgba(255,255,255,.07);
+  background:rgba(0,0,0,.45);color:var(--tx);font-family:'DM Sans',sans-serif;font-size:.88rem;
+  outline:none;transition:border-color var(--sp),box-shadow var(--sp);margin-bottom:10px;}
+.inp:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,60,95,.1);}
+.inp::placeholder{color:var(--mu);}
+.inp-mono{font-family:'JetBrains Mono',monospace;font-size:.79rem;}
+textarea.inp{resize:vertical;min-height:80px;}
+select.inp{cursor:pointer;}
+
+/* ── TOGGLE ── */
+.toggle{position:relative;width:38px;height:20px;cursor:pointer;flex-shrink:0;}
+.toggle input{display:none;}
+.tslide{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:20px;transition:var(--sp);}
+.tslide::before{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:3px;left:3px;transition:var(--sp);}
+.toggle input:checked+.tslide{background:var(--ac);}
+.toggle input:checked+.tslide::before{transform:translateX(18px);}
+
+/* ══════════════════ LOGIN ══════════════════ */
+#login-screen{position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(ellipse at 50% 25%,#0e0e1f 0%,#050508 100%);
+  display:flex;justify-content:center;align-items:center;flex-direction:column;}
+#ptx{position:absolute;inset:0;pointer-events:none;opacity:.35;}
+.login-wrap{padding:40px 36px;border-radius:20px;width:100%;max-width:420px;
+  animation:riseIn .5s cubic-bezier(.16,1,.3,1);position:relative;z-index:1;}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:3.2rem;letter-spacing:6px;line-height:1;
+  margin-bottom:3px;background:linear-gradient(135deg,#fff 20%,var(--ac) 80%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;}
+.login-sub{color:var(--mu);font-size:.75rem;text-align:center;letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:26px;}
+/* anti-bot */
+.ab-box{border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px;
+  margin-bottom:12px;background:rgba(0,0,0,.28);}
+.ab-label{font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mu);
+  margin-bottom:9px;display:flex;align-items:center;gap:6px;}
+.math-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.math-q{font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--ac);
+  font-weight:700;white-space:nowrap;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mu);transition:background .3s;flex-shrink:0;}
+.dot.ok{background:var(--g);}
+/* slider */
+.sl-track{width:100%;height:38px;background:rgba(255,255,255,.04);border-radius:8px;
+  border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden;user-select:none;}
+.sl-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,rgba(255,60,95,.18),rgba(255,60,95,.45));width:0%;}
+.sl-thumb{position:absolute;top:0;left:0;height:100%;width:42px;background:var(--ac);
+  border-radius:8px;display:flex;justify-content:center;align-items:center;cursor:grab;}
+.sl-lbl{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;
+  font-size:.75rem;color:rgba(255,255,255,.28);pointer-events:none;letter-spacing:1px;}
+.sl-lbl.ok{color:var(--g);}
+/* captcha */
+.cap-row{display:flex;gap:10px;align-items:center;}
+.cap-canvas-wrap{border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.06);cursor:pointer;flex-shrink:0;}
+/* honeypot */
+.hp{position:absolute;left:-9999px;opacity:0;pointer-events:none;}
+/* rhythm indicator */
+.rhythm-row{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:.75rem;color:var(--mu);}
+
+/* ══════════════════ NAV ══════════════════ */
+#app{display:none;height:100vh;flex-direction:column;position:relative;z-index:1;}
+nav{height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;
+  border-bottom:1px solid rgba(255,255,255,.04);background:rgba(8,8,16,.9);
+  backdrop-filter:blur(26px);z-index:100;flex-shrink:0;}
+.brand{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:4px;
+  display:flex;align-items:center;gap:9px;cursor:default;}
+.brand-ac{color:var(--ac);}
+.orb{width:6px;height:6px;border-radius:50%;background:var(--g);
+  box-shadow:0 0 8px var(--g);animation:breathe 2.5s ease infinite;}
+.nav-right{display:flex;gap:5px;align-items:center;}
+.nav-sep{width:1px;height:22px;background:rgba(255,255,255,.05);margin:0 2px;}
+.profile-chip{display:flex;align-items:center;gap:8px;padding:4px 11px 4px 4px;
+  border-radius:22px;border:1px solid rgba(255,255,255,.06);cursor:pointer;
+  background:rgba(255,255,255,.02);transition:all var(--sp);}
+.profile-chip:hover{border-color:var(--ac);background:rgba(255,60,95,.05);}
+.av-ring{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+.xp-bar{width:48px;height:3px;background:rgba(255,255,255,.07);border-radius:3px;margin-top:2px;}
+.xp-fill{height:100%;background:var(--ac);border-radius:3px;width:0%;transition:width .5s ease;}
+.lv-badge{font-size:.62rem;font-weight:700;font-family:'JetBrains Mono',monospace;
+  background:rgba(255,60,95,.12);border:1px solid rgba(255,60,95,.28);color:var(--ac);
+  padding:2px 6px;border-radius:4px;}
+
+/* ══════════════════ HERO ══════════════════ */
+.hero{padding:38px 20px 24px;text-align:center;max-width:700px;margin:0 auto;width:100%;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;letter-spacing:3px;margin-bottom:16px;line-height:1;}
+.hero-title em{color:var(--ac);font-style:normal;}
+.search-wrap{position:relative;}
+.s-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none;}
+.search-inp{padding-left:44px!important;padding-right:120px!important;border-radius:12px!important;
+  font-size:.97rem!important;padding-top:13px!important;padding-bottom:13px!important;margin-bottom:0!important;}
+.s-rnd{position:absolute;right:5px;top:50%;transform:translateY(-50%);}
+.filters{display:flex;justify-content:center;gap:6px;margin-top:16px;flex-wrap:wrap;}
+.ftag{padding:6px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.02);cursor:pointer;font-size:.78rem;font-weight:500;
+  transition:all var(--sp);color:var(--mu);}
+.ftag:hover,.ftag.on{border-color:var(--ac);color:var(--tx);background:rgba(255,60,95,.07);}
+
+/* ══════════════════ MAIN SCROLL / GRID ══════════════════ */
+.main-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding-bottom:48px;}
+.g-wrap{width:100%;max-width:1380px;padding:0 26px;margin-top:14px;}
+.g-head{display:flex;justify-content:space-between;align-items:center;padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);margin-bottom:18px;}
+.g-title{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:2px;}
+.g-meta{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--mu);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;}
+/* CARDS */
+.card{background:rgba(11,11,20,.75);border-radius:13px;border:1px solid rgba(255,255,255,.05);
+  overflow:hidden;cursor:pointer;transition:transform var(--sp),border-color var(--sp),box-shadow var(--sp);
+  display:flex;flex-direction:column;position:relative;}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,60,95,.32);
+  box-shadow:0 12px 32px rgba(0,0,0,.5);}
+.card-thumb{width:100%;aspect-ratio:16/9;background:#0a0a16;display:flex;justify-content:center;
+  align-items:center;background-size:cover;background-position:center;position:relative;overflow:hidden;}
+.card-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 55%);
+  opacity:0;transition:opacity var(--sp);}
+.card:hover .card-ov{opacity:1;}
+.play-ring{position:absolute;width:42px;height:42px;border-radius:50%;background:rgba(255,60,95,.88);
+  display:flex;align-items:center;justify-content:center;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(.7);opacity:0;transition:all var(--sp);}
+.card:hover .play-ring{opacity:1;transform:translate(-50%,-50%) scale(1);}
+.card-body{padding:13px 15px;flex:1;display:flex;flex-direction:column;gap:7px;}
+.card-name{font-weight:700;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-under{display:flex;justify-content:space-between;align-items:center;}
+.card-dev{font-size:.72rem;color:var(--mu);}
+.card-time{font-family:'JetBrains Mono',monospace;font-size:.67rem;color:var(--g);}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.mtag{font-size:.64rem;padding:2px 7px;background:rgba(255,255,255,.05);border-radius:4px;
+  color:var(--mu);font-weight:600;}
+.card-badge{position:absolute;top:7px;right:7px;font-size:.6rem;font-weight:800;
+  padding:2px 6px;border-radius:4px;letter-spacing:.3px;text-transform:uppercase;}
+.badge-hot{background:linear-gradient(135deg,#ff7043,#ff3c5f);color:#fff;}
+.badge-new{background:var(--g);color:#000;}
+.badge-saved{background:rgba(255,202,40,.12);border:1px solid rgba(255,202,40,.35);color:var(--yl);}
+.empty-grid{grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--mu);
+  font-family:'JetBrains Mono',monospace;font-size:.8rem;
+  border:1px dashed rgba(255,255,255,.06);border-radius:12px;line-height:2.2;}
+/* recents */
+.recents{width:100%;max-width:1380px;padding:0 26px;}
+.sec-lbl{font-size:.67rem;text-transform:uppercase;letter-spacing:2px;color:var(--mu);
+  font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:8px;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.04);}
+.recent-row{display:flex;gap:9px;overflow-x:auto;padding-bottom:3px;}
+.recent-chip{display:flex;align-items:center;gap:7px;padding:7px 13px;background:var(--s2);
+  border:1px solid rgba(255,255,255,.06);border-radius:8px;cursor:pointer;white-space:nowrap;
+  font-size:.8rem;font-weight:500;transition:all var(--sp);flex-shrink:0;}
+.recent-chip:hover{border-color:var(--ac);}
+
+/* ══════════════════ OVERLAYS ══════════════════ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:2000;
+  justify-content:center;align-items:center;padding:20px;backdrop-filter:blur(14px);}
+.modal{width:100%;border-radius:18px;display:flex;flex-direction:column;max-height:90vh;
+  animation:zoomIn .22s cubic-bezier(.16,1,.3,1);}
+.mhd{padding:18px 24px;border-bottom:1px solid rgba(255,255,255,.05);
+  display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.mhd h3{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;
+  display:flex;align-items:center;gap:10px;}
+.x-btn{width:30px;height:30px;border-radius:7px;border:none;background:rgba(255,255,255,.04);
+  color:var(--mu);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all var(--sp);}
+.x-btn:hover{color:var(--tx);background:rgba(255,255,255,.1);transform:rotate(90deg);}
+.mbody{padding:22px 24px;overflow-y:auto;flex:1;}
+.mft{padding:16px 24px;border-top:1px solid rgba(255,255,255,.05);display:flex;gap:9px;flex-shrink:0;}
+
+/* ══════════════════ INFO MODAL ══════════════════ */
+.info-layout{display:flex;gap:20px;}
+.info-poster{width:140px;height:140px;border-radius:11px;background:#0a0a16;
+  border:1px solid rgba(255,255,255,.07);flex-shrink:0;background-size:cover;
+  background-position:center;display:flex;align-items:center;justify-content:center;}
+.info-stats{flex:1;display:flex;flex-direction:column;gap:7px;}
+.srow{display:flex;justify-content:space-between;font-size:.83rem;color:var(--mu);
+  border-bottom:1px solid rgba(255,255,255,.03);padding-bottom:6px;}
+.srow b{color:var(--tx);font-weight:600;}
+.desc-box{background:rgba(0,0,0,.3);padding:14px;border-radius:9px;font-size:.86rem;
+  line-height:1.65;border:1px solid rgba(255,255,255,.04);margin-top:16px;}
+.stars{display:flex;gap:3px;}
+.star{font-size:1rem;cursor:pointer;transition:transform .1s;}
+.star:hover{transform:scale(1.2);}
+.tags-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;}
+.rev-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.rev-item{background:var(--s2);border:1px solid rgba(255,255,255,.05);padding:11px;border-radius:9px;}
+.rev-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.rev-user{font-weight:700;font-size:.83rem;}
+.rev-date{font-size:.7rem;color:var(--mu);}
+.rev-text{font-size:.82rem;color:rgba(255,255,255,.68);line-height:1.5;}
+
+/* ══════════════════ ADMIN ══════════════════ */
+.admin-modal{max-width:1020px;}
+.admin-hd{background:rgba(255,60,95,.07);border-bottom-color:rgba(255,60,95,.18)!important;}
+.admin-tabs{display:flex;gap:2px;padding:10px 24px 0;border-bottom:1px solid rgba(255,255,255,.05);
+  overflow-x:auto;flex-shrink:0;}
+.atab{padding:8px 16px;border-radius:7px 7px 0 0;border:1px solid transparent;border-bottom:none;
+  cursor:pointer;font-size:.8rem;font-weight:600;color:var(--mu);transition:all var(--sp);white-space:nowrap;}
+.atab:hover{color:var(--tx);}
+.atab.on{background:var(--s2);border-color:rgba(255,255,255,.07);color:var(--tx);}
+.apanel{display:none;}.apanel.on{display:block;}
+/* stat cards */
+.astat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;margin-bottom:18px;}
+.astat{background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:13px;text-align:center;}
+.astat-v{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;letter-spacing:1px;color:var(--ac);}
+.astat-l{font-size:.67rem;text-transform:uppercase;letter-spacing:1px;color:var(--mu);margin-top:1px;}
+/* DB table */
+.dbtable{width:100%;border-collapse:collapse;font-size:.78rem;}
+.dbtable th{padding:8px 11px;text-align:left;color:var(--mu);font-weight:700;
+  text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:.66rem;}
+.dbtable td{padding:8px 11px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;}
+.dbtable tr:hover td{background:rgba(255,255,255,.018);}
+/* user cards in admin */
+.u-card{display:flex;align-items:center;gap:12px;padding:13px 15px;background:var(--s2);
+  border:1px solid rgba(255,255,255,.06);border-radius:10px;margin-bottom:8px;
+  transition:border-color var(--sp);}
+.u-card:hover{border-color:rgba(255,255,255,.1);}
+.u-av{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.u-name{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:7px;}
+.u-meta{font-size:.72rem;color:var(--mu);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.uid-chip{font-family:'JetBrains Mono',monospace;font-size:.66rem;background:rgba(255,255,255,.05);
+  padding:2px 7px;border-radius:4px;color:rgba(255,255,255,.4);}
+.role-pill{font-size:.64rem;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.3px;}
+.role-admin{background:rgba(255,60,95,.12);border:1px solid rgba(255,60,95,.28);color:var(--ac);}
+.role-banned{background:rgba(255,60,95,.22);color:#fff;}
+.role-user{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--mu);}
+.u-actions{display:flex;gap:5px;margin-left:auto;flex-shrink:0;}
+/* pbar */
+.pbar{display:flex;justify-content:space-between;align-items:center;padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);font-size:.84rem;}
+.pbar-track{width:90px;height:4px;background:rgba(255,255,255,.07);border-radius:3px;}
+.pbar-fill{height:100%;border-radius:3px;background:var(--ac);}
+/* settings */
+.sg{margin-bottom:22px;}
+.sg-label{font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mu);
+  font-weight:800;margin-bottom:11px;display:flex;align-items:center;gap:7px;}
+.tr{display:flex;justify-content:space-between;align-items:center;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);font-size:.86rem;}
+.info-row{background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:9px;
+  padding:12px 15px;font-size:.84rem;margin-bottom:9px;display:flex;align-items:center;gap:10px;}
+.info-row span{color:var(--mu);}
+.swatch-row{display:flex;gap:7px;flex-wrap:wrap;}
+.swatch{width:34px;height:34px;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:all var(--sp);}
+.swatch:hover,.swatch.on{border-color:#fff;transform:scale(1.08);}
+.av-grid{display:flex;gap:7px;flex-wrap:wrap;}
+.av-opt{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;cursor:pointer;border:2px solid transparent;transition:all var(--sp);background:rgba(0,0,0,.28);}
+.av-opt:hover{transform:scale(1.1);border-color:var(--ac);}
+/* crew */
+.fc{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;
+  background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:9px;margin-bottom:7px;}
+.fc-info{display:flex;align-items:center;gap:9px;}
+/* player */
+#player{display:none;position:fixed;inset:0;z-index:3000;background:#000;flex-direction:column;}
+.player-bar{height:48px;background:#060610;display:flex;justify-content:space-between;
+  align-items:center;padding:0 17px;border-bottom:1px solid rgba(255,255,255,.05);flex-shrink:0;}
+.player-title{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:2px;flex:1;text-align:center;}
+.p-clock{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--ac);}
+#iframe{flex:1;width:100%;border:none;background:#000;}
+/* toasts */
+#toast-box{position:fixed;bottom:20px;right:20px;z-index:9990;display:flex;flex-direction:column;gap:7px;pointer-events:none;width:300px;}
+.toast{background:var(--s1);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--ac);
+  color:var(--tx);padding:12px 15px;border-radius:8px;font-size:.84rem;font-weight:500;
+  box-shadow:0 6px 24px rgba(0,0,0,.55);animation:toastIn .28s cubic-bezier(.16,1,.3,1);
+  pointer-events:auto;display:flex;align-items:center;gap:9px;cursor:pointer;}
+.toast.out{animation:toastOut .22s ease forwards;}
+.toast.success{border-left-color:var(--g);}
+.toast.warn{border-left-color:var(--yl);}
+.toast.admin{border-left-color:var(--or);}
+/* spotlight */
+.spotlight{position:fixed;width:280px;height:280px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,60,95,.04) 0%,transparent 70%);
+  transform:translate(-50%,-50%);z-index:5;opacity:0;transition:opacity .3s;}
+/* LB */
+.lb-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.lb-rank{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;color:var(--mu);width:26px;text-align:center;flex-shrink:0;}
+.lb-rank.gold{color:var(--yl);}.lb-rank.silver{color:#c0c0c0;}.lb-rank.bronze{color:#cd7f32;}
+/* user detail slide-in */
+.user-detail-panel{position:absolute;right:0;top:0;bottom:0;width:360px;background:var(--s1);
+  border-left:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;
+  overflow-y:auto;animation:slideIn .22s ease;}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+/* animations */
+@keyframes riseIn{from{transform:translateY(26px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes zoomIn{from{transform:scale(.96) translateY(7px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes toastOut{to{transform:translateX(110%);opacity:0;}}
+@keyframes breathe{0%,100%{opacity:1;box-shadow:0 0 8px var(--g);}50%{opacity:.4;box-shadow:0 0 3px var(--g);}}
+</style>
+</head>
+<body>
+<div class="spotlight" id="spotlight"></div>
+
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="login-screen">
+  <canvas id="ptx"></canvas>
+  <div class="login-wrap glass">
+    <div class="login-logo">GHUSAN</div>
+    <div class="login-sub">The Hub — verify to enter</div>
+
+    <input type="text" class="inp" id="l-user" placeholder="Choose a username">
+    <input type="password" class="inp" id="l-pass" placeholder="Admin key (leave blank otherwise)">
+    <!-- honeypots -->
+    <input type="text" class="hp" id="hp1" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="email" class="hp" id="hp2" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="ab-box">
+      <div class="ab-label">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Prove you're human
+      </div>
+      <!-- math -->
+      <div class="math-row">
+        <span class="math-q" id="math-q">?</span>
+        <input class="inp" id="math-ans" placeholder="Answer" style="margin-bottom:0;flex:1;" oninput="checkMath()">
+        <div class="dot" id="math-dot"></div>
+      </div>
+      <!-- slider -->
+      <div style="font-size:.7rem;color:var(--mu);margin-bottom:6px;">Drag all the way right</div>
+      <div class="sl-track" id="sl-track">
+        <div class="sl-fill" id="sl-fill"></div>
+        <div class="sl-thumb" id="sl-thumb">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="sl-lbl" id="sl-lbl">Slide to confirm</div>
+      </div>
+      <!-- captcha -->
+      <div class="ab-label" style="margin-top:10px;">Type the code</div>
+      <div class="cap-row">
+        <div class="cap-canvas-wrap" onclick="genCaptcha()" title="Click to refresh">
+          <canvas id="cap" width="138" height="44"></canvas>
+        </div>
+        <input class="inp" id="cap-in" placeholder="CODE" maxlength="5" style="margin-bottom:0;flex:1;font-family:'JetBrains Mono',monospace;letter-spacing:3px;text-transform:uppercase;text-align:center;font-weight:700;">
+      </div>
+      <!-- typing rhythm -->
+      <div class="rhythm-row">
+        <div class="dot" id="rhythm-dot"></div>
+        <span id="rhythm-msg">Start typing your username above</span>
+      </div>
+    </div>
+
+    <button class="btn" style="width:100%;padding:13px;font-size:.92rem;" onclick="doLogin()">
+      Get In
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<div id="app">
+  <nav class="glass">
+    <div class="brand"><div class="orb"></div>GHU<span class="brand-ac">SAN</span></div>
+    <div class="nav-right">
+      <!-- Panic -->
+      <button class="btn btn-ghost btn-icon" onclick="triggerPanic()" title="Quick exit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+      <!-- Notifications -->
+      <button class="btn btn-ghost btn-icon" onclick="openM('notif-modal');renderNotifs()" title="Notifications" style="position:relative;" id="notif-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="notif-dot" style="display:none;position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--ac);"></span>
+      </button>
+      <!-- Stats -->
+      <button class="btn btn-ghost btn-icon" onclick="openM('stats-modal');renderStats()" title="Your stats">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </button>
+      <!-- Leaderboard -->
+      <button class="btn btn-ghost btn-icon" onclick="openM('lb-modal');renderLB()" title="Leaderboard">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6l4-4 4 4"/><path d="M12 2v10"/><path d="M4 11h2a2 2 0 0 1 2 2v5H4v-7z"/><path d="M16 11h2a2 2 0 0 1 2 2v5h-4v-7z"/><path d="M9 18h6v2H9z"/></svg>
+      </button>
+      <div class="nav-sep"></div>
+      <!-- Settings -->
+      <button class="btn btn-ghost btn-icon" onclick="openM('settings-modal');populateSettings()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <!-- Crew -->
+      <button class="btn btn-flat btn-sm" onclick="openM('crew-modal')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Crew
+      </button>
+      <!-- Admin -->
+      <button class="btn btn-sm" id="admin-btn" style="display:none;background:linear-gradient(135deg,#c62828,#ff6f00);" onclick="openM('admin-modal');renderAdminOverview()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><shield/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Admin
+      </button>
+      <!-- Profile chip -->
+      <div class="profile-chip" onclick="openProfileModal()">
+        <div class="av-ring" id="ui-av">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:.83rem;line-height:1;" id="ui-name">—</div>
+          <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        </div>
+        <span class="lv-badge" id="lv-badge">LV1</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-scroll">
+    <div class="hero">
+      <h1 class="hero-title">What are you <em>playing</em> today?</h1>
+      <div class="search-wrap">
+        <svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="inp search-inp" id="s-inp" placeholder="Search by name, tag, or dev…" onkeyup="doSearch()">
+        <button class="btn s-rnd" onclick="playRandom()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+          Surprise
+        </button>
+      </div>
+      <div class="filters" id="filter-bar">
+        <div class="ftag on" onclick="setFilter(this,'')">All</div>
+        <div class="ftag" onclick="setFilter(this,'Hot')">Trending</div>
+        <div class="ftag" onclick="setFilter(this,'New')">New</div>
+        <div class="ftag" onclick="setFilter(this,'Action')">Action</div>
+        <div class="ftag" onclick="setFilter(this,'Strategy')">Strategy</div>
+        <div class="ftag" onclick="setFilter(this,'Casual')">Casual</div>
+        <div class="ftag" onclick="setFilter(this,'Retro')">Retro</div>
+        <div class="ftag" onclick="setFilter(this,'Puzzle')">Puzzle</div>
+        <div class="ftag" onclick="showFavs()">Saved</div>
+        <div class="ftag" onclick="showHistory()">Recent</div>
+      </div>
+    </div>
+
+    <div class="recents" id="recents-wrap" style="display:none;">
+      <div class="sec-lbl">Recently played</div>
+      <div class="recent-row" id="recents-row"></div>
+    </div>
+
+    <div class="g-wrap">
+      <div class="g-head">
+        <span class="g-title" id="g-title">Discover</span>
+        <span class="g-meta" id="g-count">0 games</span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ INFO MODAL ═══════════════════ -->
+<div class="overlay" id="info-modal">
+  <div class="modal glass" style="max-width:620px;">
+    <div class="mhd">
+      <h3 id="im-title">—</h3>
+      <button class="x-btn" onclick="closeM('info-modal')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mbody">
+      <div class="info-layout">
+        <div class="info-poster" id="im-poster"></div>
+        <div class="info-stats">
+          <div class="srow"><span>Developer</span><b id="im-dev">—</b></div>
+          <div class="srow"><span>Last updated</span><b id="im-date">—</b></div>
+          <div class="srow"><span>Your time</span><b id="im-time" style="color:var(--g)">0m</b></div>
+          <div class="srow"><span>Rating</span><b><div class="stars" id="im-stars"></div></b></div>
+          <div class="srow"><span>Status</span><b style="color:var(--g);display:flex;align-items:center;gap:5px;">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--g);box-shadow:0 0 5px var(--g);display:inline-block;"></span>Live
+          </b></div>
+        </div>
+      </div>
+      <div class="tags-row" id="im-tags"></div>
+      <div class="desc-box" id="im-desc">—</div>
+      <div style="margin-top:18px;">
+        <div class="sec-lbl" style="font-size:.65rem;">Community reviews</div>
+        <div class="rev-list" id="im-reviews"></div>
+        <div style="display:flex;gap:8px;margin-top:9px;">
+          <input class="inp" id="rev-inp" placeholder="Leave a review…" style="margin-bottom:0;flex:1;">
+          <button class="btn btn-flat" onclick="postReview()">Post</button>
+        </div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn btn-flat" id="im-fav">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Save
+      </button>
+      <button class="btn btn-flat" onclick="shareGame()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share
+      </button>
+      <button class="btn" style="flex:1;" id="im-play">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>
+        Play Now
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PROFILE MODAL ═══════════════════ -->
+<div class="overlay" id="profile-modal">
+  <div class="modal glass" style="max-width:380px;">
+    <div class="mhd"><h3>Profile</h3><button class="x-btn" onclick="closeM('profile-modal')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody" id="profile-body"></div>
+    <div class="mft">
+      <button class="btn btn-flat" onclick="openM('settings-modal');populateSettings();closeM('profile-modal')">Settings</button>
+      <button class="btn btn-danger" onclick="doLogout()">Log out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ ADMIN MODAL ═══════════════════ -->
+<div class="overlay" id="admin-modal">
+  <div class="modal glass admin-modal" style="position:relative;">
+    <div class="mhd admin-hd">
+      <h3 style="color:var(--or);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Admin Panel
+        <span style="font-size:.58rem;background:linear-gradient(135deg,#c62828,#ff6f00);color:#fff;padding:2px 8px;border-radius:4px;letter-spacing:1px;font-weight:700;">ROOT</span>
+      </h3>
+      <button class="x-btn" onclick="closeM('admin-modal')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="admin-tabs">
+      <div class="atab on" onclick="swTab('overview',this)">Overview</div>
+      <div class="atab" onclick="swTab('games',this)">Games</div>
+      <div class="atab" onclick="swTab('userdb',this)">Users</div>
+      <div class="atab" onclick="swTab('log',this)">Activity Log</div>
+    </div>
+    <div class="mbody" style="position:relative;">
+
+      <!-- OVERVIEW -->
+      <div class="apanel on" id="ap-overview">
+        <div class="astat-grid" id="a-stat-grid"></div>
+        <div class="sec-lbl" style="font-size:.65rem;margin-bottom:9px;">Top games by playtime</div>
+        <div id="a-top-games"></div>
+        <div class="sec-lbl" style="font-size:.65rem;margin-top:16px;margin-bottom:9px;">Quick actions</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;">
+          <button class="btn btn-flat" style="justify-content:flex-start;gap:10px;" onclick="aSeedDemos()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12"/><path d="M12 12C12 12 7 9 7 5a5 5 0 0 1 10 0c0 4-5 7-5 7z"/></svg>
+            Seed demo games
+          </button>
+          <button class="btn btn-flat" style="justify-content:flex-start;gap:10px;" onclick="aBackup()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Full backup
+          </button>
+          <button class="btn btn-flat" style="justify-content:flex-start;gap:10px;" onclick="aBroadcast()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.49 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.4 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Broadcast message
+          </button>
+          <button class="btn btn-flat" style="justify-content:flex-start;gap:10px;" onclick="aToggleMaint()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            Toggle maintenance
+          </button>
+          <button class="btn btn-flat" style="justify-content:flex-start;gap:10px;" onclick="aForceSyncAll()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Sync all tabs
+          </button>
+          <button class="btn btn-flat" style="justify-content:flex-start;gap:10px;" onclick="aSetMOTD()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Set MOTD
+          </button>
+        </div>
+      </div>
+
+      <!-- GAMES -->
+      <div class="apanel" id="ap-games">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+          <!-- ADD -->
+          <div>
+            <div class="sec-lbl" style="font-size:.65rem;">Add new game</div>
+            <input class="inp" id="ag-t" placeholder="Title *">
+            <input class="inp" id="ag-u" placeholder="URL *">
+            <input class="inp" id="ag-i" placeholder="Thumbnail image URL">
+            <input class="inp" id="ag-d" placeholder="Developer">
+            <input class="inp" id="ag-tg" placeholder="Tags, comma separated">
+            <textarea class="inp" id="ag-desc" placeholder="Description" style="height:72px;"></textarea>
+            <select class="inp" id="ag-cat">
+              <option value="">Category</option>
+              <option value="Action">Action</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Casual">Casual</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Retro">Retro</option>
+            </select>
+            <div style="display:flex;gap:12px;margin-bottom:10px;font-size:.83rem;align-items:center;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <label class="toggle"><input type="checkbox" id="ag-hot"><span class="tslide"></span></label>
+                Hot
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <label class="toggle"><input type="checkbox" id="ag-new"><span class="tslide"></span></label>
+                New
+              </label>
+            </div>
+            <button class="btn btn-g" style="width:100%;" onclick="aAddGame()">Add game</button>
+          </div>
+          <!-- EDIT / BULK -->
+          <div>
+            <div class="sec-lbl" style="font-size:.65rem;">Edit existing game</div>
+            <input class="inp" id="eg-id" placeholder="Game ID (from table below)">
+            <select class="inp" id="eg-field">
+              <option value="title">title</option>
+              <option value="url">url</option>
+              <option value="image">image</option>
+              <option value="developer">developer</option>
+              <option value="description">description</option>
+              <option value="tags">tags (JSON array)</option>
+            </select>
+            <input class="inp" id="eg-val" placeholder="New value">
+            <button class="btn btn-flat" style="width:100%;margin-bottom:12px;" onclick="aEditField()">Update field</button>
+            <hr style="border:0;border-top:1px solid rgba(255,255,255,.05);margin-bottom:12px;">
+            <div class="sec-lbl" style="font-size:.65rem;">Bulk JSON import</div>
+            <textarea class="inp inp-mono" id="bulk-in" placeholder='[{"title":"Name","url":"https://...","tags":["Casual"]}]' style="height:90px;"></textarea>
+            <button class="btn btn-yl" style="width:100%;" onclick="aBulkImport()">Import array</button>
+          </div>
+        </div>
+        <hr style="border:0;border-top:1px solid rgba(255,255,255,.05);margin-bottom:14px;">
+        <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
+          <input class="inp" id="db-search" placeholder="Search games…" style="margin-bottom:0;flex:1;" oninput="renderDBTable()">
+          <button class="btn btn-danger btn-sm" onclick="aWipe()">Wipe all</button>
+          <button class="btn btn-flat btn-sm" onclick="aExport()">Export JSON</button>
+          <button class="btn btn-flat btn-sm" onclick="aImportPrompt()">Import JSON</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="dbtable"><thead><tr><th>ID</th><th>Title</th><th>Developer</th><th>URL</th><th>Tags</th><th>Actions</th></tr></thead><tbody id="db-tbody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- USER DB -->
+      <div class="apanel" id="ap-userdb" style="position:relative;overflow:hidden;">
+        <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
+          <input class="inp" id="udb-q" placeholder="Search by name or user ID…" style="margin-bottom:0;flex:1;" oninput="renderUserDB()">
+          <button class="btn btn-flat btn-sm" onclick="renderUserDB()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div style="font-size:.7rem;color:var(--mu);margin-bottom:10px;" id="udb-count"></div>
+        <!-- UID lookup -->
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input class="inp inp-mono" id="uid-lookup" placeholder="Look up by USER-XXXXXXXX" style="margin-bottom:0;flex:1;">
+          <button class="btn btn-b btn-sm" onclick="lookupByUID()">Look up</button>
+        </div>
+        <div id="udb-list"></div>
+        <!-- User detail side panel (injected dynamically) -->
+        <div id="user-detail-wrap"></div>
+      </div>
+
+      <!-- LOG -->
+      <div class="apanel" id="ap-log">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;">
+          <div class="sec-lbl" style="font-size:.65rem;margin-bottom:0;">Activity log — last 200 entries</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-flat btn-sm" onclick="aExportLog()">Export</button>
+            <button class="btn btn-danger btn-sm" onclick="aClearLog()">Clear</button>
+          </div>
+        </div>
+        <div id="log-body" class="inp-mono" style="background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:13px;height:360px;overflow-y:auto;font-size:.74rem;line-height:1.9;color:rgba(255,255,255,.58);white-space:pre-wrap;"></div>
+      </div>
+
+    </div><!-- end mbody -->
+  </div>
+</div>
+
+<!-- ═══════════════════ CREW MODAL ═══════════════════ -->
+<div class="overlay" id="crew-modal">
+  <div class="modal glass" style="max-width:480px;">
+    <div class="mhd"><h3>Crew</h3><button class="x-btn" onclick="closeM('crew-modal')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input class="inp" id="crew-inp" placeholder="Add by username…" style="margin-bottom:0;flex:1;">
+        <button class="btn" onclick="addCrewMember()">Add</button>
+      </div>
+      <div id="crew-list"></div>
+      <hr style="border:0;border-top:1px solid rgba(255,255,255,.05);margin:14px 0;">
+      <div style="font-size:.76rem;color:var(--mu);margin-bottom:10px;">P2P via WebRTC token exchange</div>
+      <div style="display:flex;gap:8px;margin-bottom:9px;">
+        <button class="btn btn-flat" style="flex:1;" onclick="rtcHost()">Host room</button>
+        <button class="btn btn-flat" style="flex:1;" onclick="rtcJoin()">Join room</button>
+      </div>
+      <textarea class="inp inp-mono" id="rtc-io" placeholder="Paste token here…" style="height:76px;"></textarea>
+      <div style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--mu);margin-top:5px;" id="rtc-status">STANDBY</div>
+    </div>
+    <div class="mft"><button class="btn btn-b" style="width:100%;" onclick="rtcProcess()">Validate token</button></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SETTINGS MODAL ═══════════════════ -->
+<div class="overlay" id="settings-modal">
+  <div class="modal glass" style="max-width:500px;">
+    <div class="mhd"><h3>Settings</h3><button class="x-btn" onclick="closeM('settings-modal')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <div class="sg">
+        <div class="sg-label">Account</div>
+        <div class="info-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mu)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Username: </span><strong id="s-username">—</strong></div>
+        <div class="info-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mu)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>User ID: </span><strong id="s-userid" style="font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--ac);">—</strong></div>
+        <div class="info-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mu)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Role: </span><strong id="s-role">—</strong></div>
+        <div class="info-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--mu)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Level / XP: </span><strong id="s-level">—</strong></div>
+      </div>
+      <div class="sg">
+        <div class="sg-label">Avatar</div>
+        <div class="av-grid" id="av-grid-opts">
+          <!-- rendered by JS with SVGs -->
+        </div>
+      </div>
+      <div class="sg">
+        <div class="sg-label">Accent color</div>
+        <div class="swatch-row">
+          <div class="swatch" style="background:#ff3c5f;" onclick="setSetting('ac','#ff3c5f')"></div>
+          <div class="swatch" style="background:#00e5a0;" onclick="setSetting('ac','#00e5a0')"></div>
+          <div class="swatch" style="background:#2979ff;" onclick="setSetting('ac','#2979ff')"></div>
+          <div class="swatch" style="background:#9c27b0;" onclick="setSetting('ac','#9c27b0')"></div>
+          <div class="swatch" style="background:#ff7043;" onclick="setSetting('ac','#ff7043')"></div>
+          <div class="swatch" style="background:#ffca28;" onclick="setSetting('ac','#ffca28')"></div>
+          <div class="swatch" style="background:#e91e63;" onclick="setSetting('ac','#e91e63')"></div>
+          <div class="swatch" style="background:#00bcd4;" onclick="setSetting('ac','#00bcd4')"></div>
+        </div>
+      </div>
+      <div class="sg">
+        <div class="sg-label">Display</div>
+        <div class="tr"><span>Show playtime on cards</span><label class="toggle"><input type="checkbox" id="opt-time" onchange="setSetting('showtime',this.checked)"><span class="tslide"></span></label></div>
+        <div class="tr"><span>Compact card grid</span><label class="toggle"><input type="checkbox" id="opt-compact" onchange="setSetting('compact',this.checked)"><span class="tslide"></span></label></div>
+        <div class="tr"><span>Spotlight cursor glow</span><label class="toggle"><input type="checkbox" id="opt-spot" onchange="setSetting('spot',this.checked)"><span class="tslide"></span></label></div>
+        <div class="tr"><span>Reduced animations</span><label class="toggle"><input type="checkbox" id="opt-anim" onchange="setSetting('noanim',this.checked)"><span class="tslide"></span></label></div>
+        <div class="tr"><span>Toast notifications</span><label class="toggle"><input type="checkbox" id="opt-toasts" checked onchange="setSetting('toasts',this.checked)"><span class="tslide"></span></label></div>
+      </div>
+      <div class="sg" style="border-top:1px solid rgba(255,255,255,.05);padding-top:16px;">
+        <div class="sg-label" style="color:var(--ac);">Danger zone</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-danger" style="flex:1;" onclick="aClearPlayData()">Clear play data</button>
+          <button class="btn btn-danger" style="flex:1;" onclick="aFullReset()">Full reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ STATS MODAL ═══════════════════ -->
+<div class="overlay" id="stats-modal">
+  <div class="modal glass" style="max-width:480px;">
+    <div class="mhd"><h3>Your Stats</h3><button class="x-btn" onclick="closeM('stats-modal')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody" id="stats-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LEADERBOARD ═══════════════════ -->
+<div class="overlay" id="lb-modal">
+  <div class="modal glass" style="max-width:460px;">
+    <div class="mhd"><h3>Leaderboard</h3><button class="x-btn" onclick="closeM('lb-modal')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody" id="lb-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ NOTIFICATIONS ═══════════════════ -->
+<div class="overlay" id="notif-modal">
+  <div class="modal glass" style="max-width:380px;">
+    <div class="mhd"><h3>Notifications</h3><button class="x-btn" onclick="closeM('notif-modal')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody" id="notif-body">Nothing yet.</div>
+    <div class="mft"><button class="btn btn-flat" style="width:100%;" onclick="clearNotifs()">Clear all</button></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PLAYER ═══════════════════ -->
+<div id="player">
+  <div class="player-bar">
+    <button class="btn btn-flat btn-sm" onclick="exitGame()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </button>
+    <div class="player-title" id="p-title">—</div>
+    <div style="display:flex;gap:9px;align-items:center;">
+      <span class="p-clock" id="p-clock">00:00</span>
+      <button class="btn btn-sm" onclick="doFullscreen()">Fullscreen</button>
+    </div>
+  </div>
+  <iframe id="iframe" sandbox="allow-scripts allow-same-origin allow-popups allow-pointer-lock allow-forms allow-modals"></iframe>
+</div>
+
+<div id="toast-box"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CROSS-TAB SYNC
+// ═══════════════════════════════════════════════════════
+const BC = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('ghusan_sync') : null;
+function bcSend(type, data={}) { if (BC) BC.postMessage({type, ...data}); }
+if (BC) BC.onmessage = e => {
+  const {type} = e.data;
+  if (type === 'games_updated') loadGames();
+  if (type === 'settings_updated') applyStoredSettings();
+  if (type === 'broadcast_msg') toast(`📢 ${e.data.msg}`, 'admin');
+  if (type === 'force_refresh') location.reload();
+};
+
+// ═══════════════════════════════════════════════════════
+// INDEXED DB
+// ═══════════════════════════════════════════════════════
+const DB_NAME = 'GhusanV5', DB_VER = 5;
+let _dbConn = null;
+function openDB() {
+  if (_dbConn) return Promise.resolve(_dbConn);
+  return new Promise((res, rej) => {
+    let r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = e => {
+      let db = e.target.result;
+      let stores = {
+        sys: { keyPath: 'k' },
+        games: { keyPath: 'id', autoIncrement: true },
+        users: { keyPath: 'uid' },
+        reviews: { keyPath: 'id', autoIncrement: true },
+        leaderboard: { keyPath: 'uid' },
+        log: { keyPath: 'id', autoIncrement: true },
+      };
+      Object.entries(stores).forEach(([name, opts]) => {
+        if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, opts);
+      });
+    };
+    r.onsuccess = e => { _dbConn = e.target.result; res(_dbConn); };
+    r.onerror = e => rej(e.target.error);
+  });
+}
+async function dbGet(k) { let db = await openDB(); return new Promise(r => { let req = db.transaction('sys','readonly').objectStore('sys').get(k); req.onsuccess = () => r(req.result?.v ?? null); }); }
+async function dbSet(k, v) { let db = await openDB(); return new Promise(r => { let tx = db.transaction('sys','readwrite'); tx.objectStore('sys').put({k, v}); tx.oncomplete = () => r(true); }); }
+async function storeGetAll(s) { let db = await openDB(); return new Promise(r => { let req = db.transaction(s,'readonly').objectStore(s).getAll(); req.onsuccess = () => r(req.result); }); }
+async function storePut(s, obj) { let db = await openDB(); return new Promise(r => { let tx = db.transaction(s,'readwrite'); tx.objectStore(s).put(obj); tx.oncomplete = () => r(true); }); }
+async function storeDel(s, key) { let db = await openDB(); return new Promise(r => { let tx = db.transaction(s,'readwrite'); tx.objectStore(s).delete(key); tx.oncomplete = () => r(true); }); }
+async function storeClear(s) { let db = await openDB(); return new Promise(r => { let tx = db.transaction(s,'readwrite'); tx.objectStore(s).clear(); tx.oncomplete = () => r(true); }); }
+// game helpers
+async function gamesAll() { return storeGetAll('games'); }
+async function gameById(id) { let db = await openDB(); return new Promise(r => { let req = db.transaction('games','readonly').objectStore('games').get(id); req.onsuccess = () => r(req.result); }); }
+async function gamePut(g) { let r = await storePut('games', g); bcSend('games_updated'); return r; }
+async function gameDel(id) { await storeDel('games', id); bcSend('games_updated'); }
+async function gamesClear() { await storeClear('games'); bcSend('games_updated'); }
+async function gameEdit(id, field, val) {
+  let db = await openDB();
+  return new Promise(r => {
+    let tx = db.transaction('games','readwrite'), s = tx.objectStore('games'), req = s.get(id);
+    req.onsuccess = () => { let g = req.result; if (g) { g[field] = val; s.put(g); } };
+    tx.oncomplete = () => { bcSend('games_updated'); r(true); };
+  });
+}
+// user helpers
+async function usersAll() { return storeGetAll('users'); }
+async function userGet(uid) { let db = await openDB(); return new Promise(r => { let req = db.transaction('users','readonly').objectStore('users').get(uid); req.onsuccess = () => r(req.result); }); }
+async function userSave(u) { return storePut('users', u); }
+// leaderboard
+async function lbAll() { return storeGetAll('leaderboard'); }
+async function lbPut(e) { return storePut('leaderboard', e); }
+async function lbDel(uid) { return storeDel('leaderboard', uid); }
+// reviews
+async function reviewsGet(gameId) { let all = await storeGetAll('reviews'); return all.filter(x => x.gameId === gameId); }
+async function reviewAdd(rv) { return storePut('reviews', rv); }
+// log
+async function logAdd(msg) { return storePut('log', {msg, ts: Date.now()}); }
+async function logAll() { return storeGetAll('log'); }
+async function logClear() { return storeClear('log'); }
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let DB = [], favs = [], hist = [], stats = {}, crew = [], ratings = {}, notifs = [], achievements = {};
+let curUser = '', curUID = '', isAdmin = false, activeGameId = null;
+let runTimer = 0, clockTick = null;
+let sliderDone = false, mathOk = false, typingOk = false, capCode = '';
+let settingsToastsOn = true;
+
+function genUID(username) {
+  let hash = 0;
+  for (let i = 0; i < username.length; i++) { hash = ((hash << 5) - hash) + username.charCodeAt(i); hash |= 0; }
+  return 'USER-' + Math.abs(hash).toString(16).toUpperCase().padStart(8, '0');
+}
+
+// SVG avatars — no emoji
+const AVATARS = [
+  {id:'person', svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`},
+  {id:'ninja',  svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>`},
+  {id:'ghost',  svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M9 10h.01M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10A8 8 0 0 0 12 2z"/></svg>`},
+  {id:'alien',  svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><ellipse cx="12" cy="11" rx="7" ry="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`},
+  {id:'robot',  svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 11h.01M15 11h.01M9 15h6M12 8V4M8 4h8"/></svg>`},
+  {id:'skull',  svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M12 2a9 9 0 0 0-9 9c0 3.18 1.65 5.97 4.13 7.6L7 22h10l-.13-3.4C19.35 16.97 21 14.18 21 11a9 9 0 0 0-9-9z"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="11" r="1.5"/></svg>`},
+  {id:'wizard', svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M12 2L8 8H2l5 4-2 7 7-4 7 4-2-7 5-4h-6z"/></svg>`},
+  {id:'fire',   svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M12 2c0 0-8 7-8 13a8 8 0 0 0 16 0c0-6-8-13-8-13z"/><path d="M12 12c0 0-4 3-4 5a4 4 0 0 0 8 0c0-2-4-5-4-5z"/></svg>`},
+  {id:'crown',  svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M2 18l4-8 6 5 6-5 4 8H2z"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="4" r="2"/></svg>`},
+  {id:'bolt',   svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`},
+  {id:'dragon', svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M12 2s-4 4-4 8 4 4 4 8"/><path d="M4 10s2-2 4 0"/><path d="M20 10s-2-2-4 0"/><circle cx="12" cy="12" r="3"/></svg>`},
+  {id:'eye',    svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`},
+];
+let curAvatar = 'person';
+
+// ═══════════════════════════════════════════════════════
+// ANTI-BOT
+// ═══════════════════════════════════════════════════════
+let loginStartTime = Date.now(), keystrokeTimings = [], lastKeyTime = 0;
+document.getElementById('l-user').addEventListener('focus', () => { loginStartTime = Date.now(); });
+document.getElementById('l-user').addEventListener('keydown', e => {
+  let now = Date.now(); if (lastKeyTime) keystrokeTimings.push(now - lastKeyTime); lastKeyTime = now; checkTypingRhythm();
+});
+function checkTypingRhythm() {
+  let dot = document.getElementById('rhythm-dot'), msg = document.getElementById('rhythm-msg');
+  let u = document.getElementById('l-user').value;
+  if (u.length < 2) { dot.className = 'dot'; msg.innerText = 'Type more of your username…'; typingOk = false; return; }
+  if (keystrokeTimings.length >= 2) {
+    let avg = keystrokeTimings.reduce((a, b) => a + b, 0) / keystrokeTimings.length;
+    let variance = keystrokeTimings.reduce((a, b) => a + Math.abs(b - avg), 0) / keystrokeTimings.length;
+    if (avg < 25 && variance < 5) { dot.className = 'dot'; msg.innerText = '⚠ That\'s way too fast — slow down'; typingOk = false; return; }
+    if (avg < 65 && variance < 8) { dot.className = 'dot'; msg.innerText = 'Rhythm looks off…'; typingOk = false; return; }
+    typingOk = true; dot.className = 'dot ok'; msg.innerText = '✓ Pattern verified';
+  }
+}
+let mathA, mathB, mathOp;
+function ri(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function genMath() {
+  let ops = ['+', '−', '×']; mathOp = ops[ri(0, 2)];
+  if (mathOp === '+') { mathA = ri(1, 30); mathB = ri(1, 30); }
+  else if (mathOp === '−') { mathA = ri(10, 40); mathB = ri(1, mathA); }
+  else { mathA = ri(2, 9); mathB = ri(2, 9); }
+  document.getElementById('math-q').innerText = `${mathA} ${mathOp} ${mathB} = ?`;
+  document.getElementById('math-ans').value = ''; document.getElementById('math-dot').className = 'dot'; mathOk = false;
+}
+function checkMath() {
+  let ans = parseInt(document.getElementById('math-ans').value);
+  let correct = mathOp === '+' ? mathA + mathB : mathOp === '−' ? mathA - mathB : mathA * mathB;
+  let dot = document.getElementById('math-dot');
+  if (ans === correct) { dot.className = 'dot ok'; mathOk = true; } else { dot.className = 'dot'; mathOk = false; }
+}
+genMath();
+
+// drag slider
+(function () {
+  let track = document.getElementById('sl-track'), thumb = document.getElementById('sl-thumb'),
+    fill = document.getElementById('sl-fill'), lbl = document.getElementById('sl-lbl');
+  let dragging = false, startX = 0, thumbLeft = 0, trackW = 0, thumbW = 42;
+  function gx(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+  function start(e) { if (sliderDone) return; dragging = true; trackW = track.offsetWidth; startX = gx(e) - thumbLeft; e.preventDefault(); }
+  function move(e) {
+    if (!dragging || sliderDone) return;
+    let x = Math.max(0, Math.min(gx(e) - startX, trackW - thumbW));
+    thumbLeft = x; thumb.style.left = x + 'px'; fill.style.width = (x + thumbW) + 'px';
+    if (x / (trackW - thumbW) > 0.92) { thumb.style.left = (trackW - thumbW) + 'px'; fill.style.width = '100%'; sliderDone = true; dragging = false; thumb.style.background = 'var(--g)'; lbl.innerText = '✓ Confirmed'; lbl.className = 'sl-lbl ok'; }
+  }
+  function end() { dragging = false; if (!sliderDone) { thumb.style.left = '0'; fill.style.width = '0'; thumbLeft = 0; } }
+  thumb.addEventListener('mousedown', start); thumb.addEventListener('touchstart', start, {passive: false});
+  document.addEventListener('mousemove', move); document.addEventListener('touchmove', move, {passive: false});
+  document.addEventListener('mouseup', end); document.addEventListener('touchend', end);
+})();
+
+function genCaptcha() {
+  let c = document.getElementById('cap'), ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = '#08080e'; ctx.fillRect(0, 0, c.width, c.height);
+  let chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  capCode = Array.from({length: 5}, () => chars[ri(0, chars.length - 1)]).join('');
+  for (let i = 0; i < 5; i++) {
+    ctx.save(); ctx.translate(13 + i * 23, 22); ctx.rotate((Math.random() - .5) * .65);
+    ctx.font = `bold ${17 + ri(-2, 2)}px JetBrains Mono,monospace`;
+    ctx.fillStyle = `hsl(${ri(340, 380)},78%,${ri(60, 76)}%)`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(capCode[i], 0, 0); ctx.restore();
+  }
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath(); ctx.moveTo(Math.random() * c.width, Math.random() * c.height);
+    ctx.bezierCurveTo(Math.random() * c.width, Math.random() * c.height, Math.random() * c.width, Math.random() * c.height, Math.random() * c.width, Math.random() * c.height);
+    ctx.strokeStyle = `rgba(255,255,255,${Math.random() * .13})`; ctx.lineWidth = 1; ctx.stroke();
+  }
+  for (let i = 0; i < 28; i++) {
+    ctx.beginPath(); ctx.arc(Math.random() * c.width, Math.random() * c.height, Math.random() * 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,60,95,${Math.random() * .38})`; ctx.fill();
+  }
+}
+genCaptcha();
+
+async function doLogin() {
+  let u = document.getElementById('l-user').value.trim();
+  let p = document.getElementById('l-pass').value.trim();
+  let cap = document.getElementById('cap-in').value.trim().toUpperCase();
+  if (document.getElementById('hp1').value || document.getElementById('hp2').value) {
+    document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;background:#000;color:#1a1a1a;font-family:monospace;font-size:2rem;">403</div>'; return;
+  }
+  let elapsed = Date.now() - loginStartTime;
+  if (!u) { toast('You need a username.', 'err'); return; }
+  if (!mathOk) { genMath(); toast('Solve the math first.', 'err'); return; }
+  if (!sliderDone) { toast('Drag the slider all the way right.', 'err'); return; }
+  if (cap !== capCode) { genCaptcha(); document.getElementById('cap-in').value = ''; toast("Code doesn't match — here's a fresh one.", 'err'); return; }
+  if (elapsed < 2000) { toast("That was way too fast. Wait a moment and try again.", 'warn'); return; }
+  if (!typingOk && keystrokeTimings.length > 3) { toast("Your typing pattern looks automated. Try again.", 'warn'); return; }
+  let ban = await dbGet('ban');
+  if (ban === 'true') { document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;background:#000;flex-direction:column;gap:14px;"><span style="color:#ff3c5f;font-family:JetBrains Mono,monospace;">⛔ ACCESS DENIED</span><span style="color:#2a2a2a;font-size:.8rem;font-family:monospace;">This account has been restricted.</span></div>'; return; }
+  let uid = genUID(u);
+  let existing = await userGet(uid);
+  let isAdm = p === 'KO-kekekeyohkey9$';
+  let userRecord = {uid, username: u, role: isAdm ? 'admin' : 'user', firstSeen: existing?.firstSeen || new Date().toISOString(), lastSeen: new Date().toISOString(), avatar: existing?.avatar || 'person', loginCount: (existing?.loginCount || 0) + 1, banned: existing?.banned || false};
+  await userSave(userRecord);
+  await dbSet('user', u); await dbSet('uid', uid);
+  if (isAdm) await dbSet('admin', 'true');
+  let xp = parseInt(await dbGet('xp') || 0);
+  await lbPut({uid, username: u, xp, avatar: userRecord.avatar, role: userRecord.role, lastSeen: userRecord.lastSeen});
+  await logAdd(`LOGIN: ${u} (${uid})`);
+  toast(`Welcome, ${u}.`, 'success');
+  setTimeout(bootApp, 400);
+}
+
+// ═══════════════════════════════════════════════════════
+// PARTICLE CANVAS
+// ═══════════════════════════════════════════════════════
+(function () {
+  let c = document.getElementById('ptx'), ctx = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  let pts = Array.from({length: 50}, () => ({x: Math.random() * c.width, y: Math.random() * c.height, vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4, r: Math.random() * 1.8 + .8, o: Math.random() * .55 + .1}));
+  function frame() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    pts.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > c.width) p.vx *= -1; if (p.y < 0 || p.y > c.height) p.vy *= -1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,60,95,${p.o})`; ctx.fill(); });
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      let dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 95) { ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.strokeStyle = `rgba(255,60,95,${(1 - d / 95) * .13})`; ctx.lineWidth = .7; ctx.stroke(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+  window.addEventListener('resize', () => { c.width = window.innerWidth; c.height = window.innerHeight; });
+})();
+document.addEventListener('mousemove', e => { let s = document.getElementById('spotlight'); s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; });
+
+// ═══════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════
+async function bootApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  curUser = await dbGet('user');
+  curUID = await dbGet('uid');
+  isAdmin = (await dbGet('admin')) === 'true';
+  let ur = await userGet(curUID);
+  curAvatar = ur?.avatar || 'person';
+  renderNavAvatar();
+  document.getElementById('ui-name').innerText = curUser;
+  if (isAdmin) document.getElementById('admin-btn').style.display = 'inline-flex';
+  await applyStoredSettings();
+  favs = await dbGet('favs') || [];
+  hist = await dbGet('hist') || [];
+  stats = await dbGet('stats') || {};
+  crew = await dbGet('crew') || [];
+  ratings = await dbGet('ratings') || {};
+  achievements = await dbGet('achievements') || {};
+  renderCrewList();
+  let maint = await dbGet('maint');
+  if (maint === 'true' && !isAdmin) { document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;background:#000;color:#ffca28;font-family:JetBrains Mono,monospace;text-align:center;line-height:2.2;">Down for maintenance<br><span style="color:#2a2a2a;font-size:.78rem;">Be right back.</span></div>'; return; }
+  let m = await dbGet('motd'); if (m) setTimeout(() => toast(`📢 ${m}`, 'admin'), 1500);
+  await loadGames();
+  startXP();
+}
+dbGet('user').then(u => { if (u) bootApp(); });
+
+function renderNavAvatar() {
+  let av = AVATARS.find(a => a.id === curAvatar) || AVATARS[0];
+  document.getElementById('ui-av').innerHTML = av.svg;
+}
+
+async function applyStoredSettings() {
+  let ac = await dbGet('ac'); if (ac) document.documentElement.style.setProperty('--ac', ac);
+  let spot = await dbGet('spot'); document.getElementById('spotlight').style.opacity = spot ? '1' : '0';
+  let optSpot = document.getElementById('opt-spot'); if (optSpot) optSpot.checked = !!spot;
+  let compact = await dbGet('compact'); if (compact) { let g = document.getElementById('grid'); if (g) g.style.gridTemplateColumns = 'repeat(auto-fill,minmax(165px,1fr))'; }
+  let optC = document.getElementById('opt-compact'); if (optC && compact) optC.checked = true;
+  let st = await dbGet('showtime'); let optT = document.getElementById('opt-time'); if (optT && st) optT.checked = true;
+  let na = await dbGet('noanim'); if (na) document.documentElement.style.setProperty('--sp', '.01s'); let optA = document.getElementById('opt-anim'); if (optA && na) optA.checked = true;
+  settingsToastsOn = await dbGet('toasts') !== false;
+  let optTst = document.getElementById('opt-toasts'); if (optTst) optTst.checked = settingsToastsOn;
+}
+
+// ═══════════════════════════════════════════════════════
+// GAMES
+// ═══════════════════════════════════════════════════════
+async function loadGames() {
+  DB = await gamesAll();
+  renderGrid(DB); renderRecents();
+  if (DB.length === 0) toast("No games yet. Admin can seed some.", 'warn');
+}
+function parseTags(g) {
+  if (Array.isArray(g.tags)) return g.tags;
+  if (typeof g.tags === 'string') { try { return JSON.parse(g.tags); } catch { return g.tags.split(',').map(t => t.trim()).filter(Boolean); } }
+  return [];
+}
+function renderGrid(arr) {
+  let el = document.getElementById('grid');
+  el.innerHTML = '';
+  document.getElementById('g-count').innerText = `${arr.length} game${arr.length !== 1 ? 's' : ''}`;
+  if (!arr.length) { el.innerHTML = '<div class="empty-grid">Nothing here.<br>Try a different filter or add some via the admin panel.</div>'; return; }
+  let showTime = document.getElementById('opt-time')?.checked;
+  arr.forEach(g => {
+    let tags = parseTags(g), isFav = favs.includes(g.id);
+    let badge = isFav ? '<span class="card-badge badge-saved">SAVED</span>' : tags.includes('Hot') ? '<span class="card-badge badge-hot">HOT</span>' : tags.includes('New') ? '<span class="card-badge badge-new">NEW</span>' : '';
+    let bg = g.image ? `background-image:url('${g.image}');` : '';
+    let ico = g.image ? '' : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/></svg>`;
+    let timeStr = (showTime && stats[g.id]) ? `<span class="card-time">${stats[g.id]}m</span>` : '';
+    let tagHtml = tags.slice(0, 3).map(t => `<span class="mtag">${t}</span>`).join('');
+    el.innerHTML += `<div class="card" onclick="openGame(${g.id})" data-id="${g.id}">
+      <div class="card-thumb" style="${bg}">${ico}
+        <div class="card-ov"></div>
+        <div class="play-ring"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21"/></svg></div>
+        ${badge}
+      </div>
+      <div class="card-body">
+        <div class="card-name">${g.title}</div>
+        <div class="card-under"><div class="card-dev">${g.developer || ''}</div>${timeStr}</div>
+        <div class="card-tags">${tagHtml}</div>
+      </div>
+    </div>`;
+  });
+}
+function doSearch() {
+  let q = document.getElementById('s-inp').value.toLowerCase().trim();
+  if (!q) { renderGrid(DB); document.getElementById('g-title').innerText = 'Discover'; return; }
+  let res = DB.filter(g => [g.title, parseTags(g).join(' '), g.developer || '', g.description || ''].some(s => s.toLowerCase().includes(q)));
+  renderGrid(res); document.getElementById('g-title').innerText = `"${q}"`;
+  document.querySelectorAll('.ftag').forEach(f => f.classList.remove('on'));
+}
+function setFilter(btn, tag) {
+  document.querySelectorAll('.ftag').forEach(f => f.classList.remove('on')); btn.classList.add('on');
+  document.getElementById('s-inp').value = '';
+  if (!tag) { renderGrid(DB); document.getElementById('g-title').innerText = 'Discover'; return; }
+  renderGrid(DB.filter(g => parseTags(g).map(t => t.toLowerCase()).includes(tag.toLowerCase())));
+  document.getElementById('g-title').innerText = tag;
+}
+function showFavs() { document.querySelectorAll('.ftag').forEach(f => f.classList.remove('on')); event.target.classList.add('on'); renderGrid(DB.filter(g => favs.includes(g.id))); document.getElementById('g-title').innerText = 'Saved'; }
+function showHistory() { document.querySelectorAll('.ftag').forEach(f => f.classList.remove('on')); event.target.classList.add('on'); renderGrid(hist.map(id => DB.find(g => g.id === id)).filter(Boolean)); document.getElementById('g-title').innerText = 'Recent'; }
+function renderRecents() {
+  let row = document.getElementById('recents-row'), wrap = document.getElementById('recents-wrap');
+  if (!hist.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  row.innerHTML = hist.slice(0, 10).map(id => { let g = DB.find(x => x.id === id); if (!g) return ''; return `<div class="recent-chip" onclick="openGame(${id})">${g.image ? `<img src="${g.image}" style="width:20px;height:20px;border-radius:3px;object-fit:cover;">` : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/></svg>`} ${g.title}</div>`; }).join('');
+}
+function playRandom() { if (!DB.length) return; openGame(DB[ri(0, DB.length - 1)].id); }
+
+// ═══════════════════════════════════════════════════════
+// GAME INFO
+// ═══════════════════════════════════════════════════════
+async function openGame(gameId) {
+  let g = await gameById(gameId); if (!g) return;
+  activeGameId = gameId;
+  let tags = parseTags(g);
+  document.getElementById('im-title').innerText = g.title;
+  document.getElementById('im-dev').innerText = g.developer || 'Unknown';
+  document.getElementById('im-date').innerText = g.lastUpdated || '—';
+  document.getElementById('im-time').innerText = (stats[gameId] || 0) + 'm';
+  document.getElementById('im-desc').innerText = g.description || 'No description.';
+  let poster = document.getElementById('im-poster');
+  poster.style.backgroundImage = g.image ? `url('${g.image}')` : '';
+  poster.innerHTML = g.image ? '' : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/></svg>`;
+  document.getElementById('im-tags').innerHTML = tags.map(t => `<span class="mtag">${t}</span>`).join('');
+  let r = ratings[gameId] || 0;
+  document.getElementById('im-stars').innerHTML = [1,2,3,4,5].map(s => `<span class="star" onclick="rateGame(${gameId},${s})" style="color:${s <= r ? 'var(--yl)' : 'rgba(255,255,255,.18)'}">${s <= r ? '★' : '☆'}</span>`).join('');
+  let fBtn = document.getElementById('im-fav');
+  fBtn.innerHTML = favs.includes(gameId) ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="var(--ac)" stroke="var(--ac)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Unsave` : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Save`;
+  fBtn.onclick = () => toggleFav(gameId);
+  document.getElementById('im-play').onclick = () => launchGame(g);
+  let revs = await reviewsGet(gameId);
+  document.getElementById('im-reviews').innerHTML = revs.length ? revs.map(rv => `<div class="rev-item"><div class="rev-top"><span class="rev-user">${rv.user}</span><span class="rev-date">${new Date(rv.ts).toLocaleDateString()}</span></div><div class="rev-text">${rv.text}</div></div>`).join('') : '<p style="color:var(--mu);font-size:.8rem;">No reviews yet.</p>';
+  openM('info-modal');
+}
+async function rateGame(id, v) { ratings[id] = v; await dbSet('ratings', ratings); openGame(id); }
+async function toggleFav(id) { favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id]; await dbSet('favs', favs); checkAchievement('first_save'); openGame(id); renderGrid(DB); }
+async function postReview() { let t = document.getElementById('rev-inp').value.trim(); if (!t) return; await reviewAdd({id: Date.now(), gameId: activeGameId, user: curUser, text: t, ts: Date.now()}); document.getElementById('rev-inp').value = ''; checkAchievement('reviewer'); toast('Review posted.', 'success'); openGame(activeGameId); }
+function shareGame() { let g = DB.find(x => x.id === activeGameId); if (!g) return; navigator.clipboard?.writeText(g.url || location.href).then(() => toast('URL copied.', 'success')); }
+
+// ═══════════════════════════════════════════════════════
+// PLAYER
+// ═══════════════════════════════════════════════════════
+async function launchGame(g) {
+  closeM('info-modal');
+  hist = [g.id, ...hist.filter(x => x !== g.id)].slice(0, 20);
+  await dbSet('hist', hist);
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('player').style.display = 'flex';
+  document.getElementById('p-title').innerText = g.title;
+  document.getElementById('iframe').src = g.url;
+  runTimer = 0;
+  clockTick = setInterval(async () => {
+    runTimer++;
+    let m = Math.floor(runTimer / 60), s = runTimer % 60;
+    document.getElementById('p-clock').innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (runTimer % 60 === 0) { stats[g.id] = (stats[g.id] || 0) + 1; await dbSet('stats', stats); }
+    if (runTimer === 300) checkAchievement('play_5min');
+    if (runTimer === 1800) checkAchievement('play_30min');
+  }, 1000);
+  renderRecents();
+}
+function exitGame() { document.getElementById('iframe').src = ''; document.getElementById('player').style.display = 'none'; document.getElementById('app').style.display = 'flex'; clearInterval(clockTick); }
+function doFullscreen() { let el = document.getElementById('iframe'); (el.requestFullscreen || el.webkitRequestFullscreen).call(el); }
+function triggerPanic() { window.location.href = 'https://classroom.google.com'; }
+function doLogout() { if (confirm('Log out of your account?')) { dbSet('user', null); dbSet('admin', null); dbSet('uid', null); location.reload(); } }
+
+// ═══════════════════════════════════════════════════════
+// XP / ACHIEVEMENTS
+// ═══════════════════════════════════════════════════════
+async function startXP() {
+  let upd = async () => {
+    let xp = parseInt(await dbGet('xp') || 0) + 1;
+    await dbSet('xp', xp);
+    let lv = Math.floor(xp / 300) + 1, prog = ((xp % 300) / 300) * 100;
+    document.getElementById('lv-badge').innerText = `LV${lv}`;
+    document.getElementById('xp-fill').style.width = prog + '%';
+    if (curUID) await lbPut({uid: curUID, username: curUser, xp, avatar: curAvatar, role: isAdmin ? 'admin' : 'user', lastSeen: new Date().toISOString()});
+    if (xp === 300) checkAchievement('lv2');
+  };
+  setInterval(() => { if (!document.hidden) upd(); }, 3000);
+  upd();
+}
+const ACHIEVEMENTS = {
+  first_save: {title:'Collector', desc:'Save your first game'},
+  play_5min: {title:'Getting Started', desc:'Play for 5 minutes'},
+  play_30min: {title:'Dedicated', desc:'30 minutes of playtime'},
+  lv2: {title:'Level Up', desc:'Reach level 2'},
+  reviewer: {title:'Critic', desc:'Write a community review'},
+};
+async function checkAchievement(key) {
+  if (achievements[key]) return;
+  achievements[key] = Date.now(); await dbSet('achievements', achievements);
+  let a = ACHIEVEMENTS[key]; if (!a) return;
+  if (settingsToastsOn) toast(`Achievement: ${a.title}`, 'success');
+  notifs.unshift({msg: `Unlocked "${a.title}" — ${a.desc}`, ts: Date.now()});
+  document.getElementById('notif-dot').style.display = 'block';
+  await logAdd(`ACHIEVEMENT: ${key} by ${curUser}`);
+}
+
+// ═══════════════════════════════════════════════════════
+// STATS / LB / PROFILE
+// ═══════════════════════════════════════════════════════
+async function renderStats() {
+  let xp = parseInt(await dbGet('xp') || 0), lv = Math.floor(xp / 300) + 1;
+  let total = Object.values(stats).reduce((a, b) => a + b, 0);
+  let top = Object.entries(stats).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, t]) => ({g: DB.find(x => x.id === parseInt(id)), t})).filter(x => x.g);
+  let achCount = Object.keys(achievements).length;
+  document.getElementById('stats-body').innerHTML = `
+    <div class="astat-grid">
+      <div class="astat"><div class="astat-v">${lv}</div><div class="astat-l">Level</div></div>
+      <div class="astat"><div class="astat-v">${xp}</div><div class="astat-l">Total XP</div></div>
+      <div class="astat"><div class="astat-v">${total}m</div><div class="astat-l">Played</div></div>
+      <div class="astat"><div class="astat-v">${favs.length}</div><div class="astat-l">Saved</div></div>
+      <div class="astat"><div class="astat-v">${achCount}/${Object.keys(ACHIEVEMENTS).length}</div><div class="astat-l">Achievements</div></div>
+    </div>
+    <div class="sec-lbl" style="font-size:.65rem;margin-bottom:9px;">Most played</div>
+    ${top.map(({g, t}) => `<div class="pbar"><span style="font-weight:600;font-size:.83rem;">${g.title}</span><div style="display:flex;gap:8px;align-items:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--g);">${t}m</span><div class="pbar-track"><div class="pbar-fill" style="width:${Math.min(100, (t / Math.max(total, 1)) * 100)}%"></div></div></div></div>`).join('')}
+    ${!top.length ? '<p style="color:var(--mu);font-size:.83rem;">Nothing played yet.</p>' : ''}
+    <div class="sec-lbl" style="font-size:.65rem;margin-top:16px;margin-bottom:9px;">Achievements</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;">
+    ${Object.keys(ACHIEVEMENTS).map(k => { let a = ACHIEVEMENTS[k], u = !!achievements[k]; return `<div style="padding:9px 13px;border-radius:8px;border:1px solid ${u ? 'rgba(0,229,160,.28)' : 'rgba(255,255,255,.05)'};background:${u ? 'rgba(0,229,160,.06)' : 'rgba(255,255,255,.02)'};opacity:${u ? 1 : .4};font-size:.8rem;"><div style="font-weight:700;">${a.title}</div><div style="font-size:.7rem;color:var(--mu);">${a.desc}</div></div>`; }).join('')}
+    </div>`;
+}
+async function renderLB() {
+  let entries = await lbAll(); entries.sort((a, b) => b.xp - a.xp);
+  let medals = ['gold', 'silver', 'bronze'];
+  document.getElementById('lb-body').innerHTML = `
+    <p style="color:var(--mu);font-size:.75rem;margin-bottom:12px;">All accounts on this device, ranked by XP.</p>
+    ${entries.length ? entries.map((e, i) => `<div class="lb-row">
+      <div class="lb-rank ${medals[i] || ''}">${i + 1}</div>
+      <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;flex-shrink:0;">${(AVATARS.find(a => a.id === e.avatar) || AVATARS[0]).svg}</div>
+      <div style="flex:1;"><div style="font-weight:700;font-size:.87rem;">${e.username}${e.uid === curUID ? ' <span style="font-size:.65rem;color:var(--mu);">(you)</span>' : ''}</div><div style="font-size:.7rem;color:var(--mu);">${e.role || 'member'} · LV${Math.floor(e.xp / 300) + 1}</div></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--g);">${e.xp} XP</div>
+    </div>`).join('') : '<p style="color:var(--mu);">No entries yet.</p>'}`;
+}
+async function openProfileModal() {
+  let xp = parseInt(await dbGet('xp') || 0), lv = Math.floor(xp / 300) + 1;
+  let total = Object.values(stats).reduce((a, b) => a + b, 0);
+  let av = AVATARS.find(a => a.id === curAvatar) || AVATARS[0];
+  document.getElementById('profile-body').innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:11px;padding:18px 0;">
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,60,95,.3);display:flex;align-items:center;justify-content:center;color:var(--tx);">${av.svg.replace('width="18" height="18"', 'width="26" height="26"')}</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:3px;">${curUser}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--mu);background:rgba(255,255,255,.04);padding:4px 11px;border-radius:5px;">${curUID}</div>
+      <span style="font-size:.75rem;padding:3px 9px;border-radius:4px;background:${isAdmin ? 'rgba(255,60,95,.12)' : 'rgba(255,255,255,.06)'};border:1px solid ${isAdmin ? 'rgba(255,60,95,.28)' : 'rgba(255,255,255,.08)'};color:${isAdmin ? 'var(--ac)' : 'var(--mu)'};">${isAdmin ? 'Administrator' : 'Member'}</span>
+    </div>
+    <div class="astat-grid">
+      <div class="astat"><div class="astat-v">LV${lv}</div><div class="astat-l">Level</div></div>
+      <div class="astat"><div class="astat-v">${xp}</div><div class="astat-l">XP</div></div>
+      <div class="astat"><div class="astat-v">${total}m</div><div class="astat-l">Played</div></div>
+      <div class="astat"><div class="astat-v">${favs.length}</div><div class="astat-l">Saved</div></div>
+    </div>`;
+  openM('profile-modal');
+}
+
+// ═══════════════════════════════════════════════════════
+// NOTIFICATIONS / TOASTS
+// ═══════════════════════════════════════════════════════
+function toast(msg, type = 'info') {
+  if (!settingsToastsOn && type !== 'admin') return;
+  let t = document.createElement('div'); t.className = `toast ${type}`;
+  let icons = {info:'◈', success:'✓', warn:'⚠', err:'✕', admin:'⚡'};
+  t.innerHTML = `<span>${icons[type] || '◈'}</span><span>${msg}</span>`;
+  document.getElementById('toast-box').appendChild(t);
+  notifs.unshift({msg, type, ts: Date.now()});
+  document.getElementById('notif-dot').style.display = 'block';
+  t.onclick = () => { t.classList.add('out'); setTimeout(() => t.remove(), 220); };
+  setTimeout(() => { if (t.parentNode) { t.classList.add('out'); setTimeout(() => t.remove(), 220); } }, 3800);
+}
+function renderNotifs() {
+  let el = document.getElementById('notif-body');
+  if (!notifs.length) { el.innerHTML = '<p style="color:var(--mu);font-size:.86rem;">Nothing to show.</p>'; return; }
+  el.innerHTML = notifs.slice(0, 25).map(n => `<div style="padding:11px;background:var(--s2);border-radius:8px;margin-bottom:7px;font-size:.81rem;border-left:3px solid var(--ac);"><span style="color:var(--mu);font-size:.68rem;">${new Date(n.ts).toLocaleTimeString()}</span><br>${n.msg}</div>`).join('');
+}
+function clearNotifs() { notifs = []; document.getElementById('notif-dot').style.display = 'none'; document.getElementById('notif-body').innerHTML = '<p style="color:var(--mu);">Cleared.</p>'; }
+
+// ═══════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════
+function populateSettings() {
+  let su = document.getElementById('s-username'); if (su) su.innerText = curUser;
+  let sid = document.getElementById('s-userid'); if (sid) sid.innerText = curUID;
+  let sr = document.getElementById('s-role'); if (sr) sr.innerText = isAdmin ? 'Administrator' : 'Member';
+  dbGet('xp').then(xp => { xp = parseInt(xp || 0); let lv = Math.floor(xp / 300) + 1; let sl = document.getElementById('s-level'); if (sl) sl.innerText = `${lv} (${xp} XP)`; });
+  // render avatar options with SVGs
+  let grid = document.getElementById('av-grid-opts');
+  if (grid) grid.innerHTML = AVATARS.map(a => `<div class="av-opt ${a.id === curAvatar ? 'on' : ''}" onclick="setSetting('av','${a.id}')" title="${a.id}">${a.svg}</div>`).join('');
+}
+async function setSetting(k, v) {
+  if (k === 'ac') { document.documentElement.style.setProperty('--ac', v); await dbSet('ac', v); toast('Accent updated.', 'success'); }
+  if (k === 'av') {
+    curAvatar = v; await dbSet('av', v);
+    let ur = await userGet(curUID); if (ur) { ur.avatar = v; await userSave(ur); }
+    renderNavAvatar(); closeM('settings-modal'); toast('Avatar set.', 'success');
+  }
+  if (k === 'blur') { document.documentElement.style.setProperty('--glass-blur', v); await dbSet('blur', v); }
+  if (k === 'compact') { await dbSet('compact', v); document.getElementById('grid').style.gridTemplateColumns = v ? 'repeat(auto-fill,minmax(165px,1fr))' : 'repeat(auto-fill,minmax(230px,1fr))'; renderGrid(DB); }
+  if (k === 'showtime') { await dbSet('showtime', v); renderGrid(DB); }
+  if (k === 'spot') { await dbSet('spot', v); document.getElementById('spotlight').style.opacity = v ? '1' : '0'; }
+  if (k === 'noanim') { await dbSet('noanim', v); document.documentElement.style.setProperty('--sp', v ? '.01s' : '.18s'); }
+  if (k === 'toasts') { settingsToastsOn = v; await dbSet('toasts', v); }
+  bcSend('settings_updated');
+}
+
+// ═══════════════════════════════════════════════════════
+// CREW
+// ═══════════════════════════════════════════════════════
+async function addCrewMember() {
+  let f = document.getElementById('crew-inp').value.trim();
+  if (!f || crew.includes(f)) { toast(f ? 'Already in crew.' : 'Enter a username.', 'err'); return; }
+  crew.push(f); await dbSet('crew', crew);
+  document.getElementById('crew-inp').value = ''; renderCrewList(); toast(`${f} added.`, 'success');
+}
+async function removeCrew(f) { crew = crew.filter(x => x !== f); await dbSet('crew', crew); renderCrewList(); }
+function renderCrewList() {
+  let el = document.getElementById('crew-list'); if (!el) return;
+  el.innerHTML = crew.length ? crew.map(f => `<div class="fc"><div class="fc-info"><div class="fc-av" style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;">${AVATARS[0].svg}</div><div><div style="font-weight:700;font-size:.87rem;">${f}</div><div style="font-size:.7rem;color:var(--mu);">Local</div></div></div><button class="btn btn-danger btn-sm" onclick="removeCrew('${f}')">Remove</button></div>`).join('') : '<p style="color:var(--mu);font-size:.83rem;">Your crew is empty.</p>';
+}
+let rtcCon;
+function initRTC() { rtcCon = new RTCPeerConnection({iceServers: [{urls: 'stun:stun.l.google.com:19302'}]}); rtcCon.onicecandidate = e => { if (!e.candidate) { document.getElementById('rtc-io').value = btoa(JSON.stringify(rtcCon.localDescription)); document.getElementById('rtc-status').innerText = 'AWAITING PEER'; } }; }
+async function rtcHost() { initRTC(); let ch = rtcCon.createDataChannel('g'); ch.onopen = () => document.getElementById('rtc-status').innerText = 'CONNECTED'; let o = await rtcCon.createOffer(); await rtcCon.setLocalDescription(o); document.getElementById('rtc-status').innerText = 'GENERATING TOKEN…'; }
+async function rtcJoin() { initRTC(); document.getElementById('rtc-io').value = ''; document.getElementById('rtc-status').innerText = 'WAITING FOR TOKEN'; }
+async function rtcProcess() { try { let p = JSON.parse(atob(document.getElementById('rtc-io').value.trim())); await rtcCon.setRemoteDescription(new RTCSessionDescription(p)); if (p.type === 'offer') { let a = await rtcCon.createAnswer(); await rtcCon.setLocalDescription(a); } toast('Token validated.', 'success'); } catch (e) { toast('Bad token.', 'err'); } }
+
+// ═══════════════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════════════
+function openM(id) { document.getElementById(id).style.display = 'flex'; }
+function closeM(id) { document.getElementById(id).style.display = 'none'; }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeM(o.id); }));
+function swTab(name, el) {
+  document.querySelectorAll('.atab').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.apanel').forEach(p => p.classList.remove('on'));
+  el.classList.add('on'); document.getElementById('ap-' + name).classList.add('on');
+  if (name === 'overview') renderAdminOverview();
+  if (name === 'games') renderDBTable();
+  if (name === 'userdb') renderUserDB();
+  if (name === 'log') renderLog();
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN — OVERVIEW
+// ═══════════════════════════════════════════════════════
+async function renderAdminOverview() {
+  let games = await gamesAll(), users = await usersAll();
+  let total = Object.values(stats).reduce((a, b) => a + b, 0);
+  let xp = parseInt(await dbGet('xp') || 0);
+  document.getElementById('a-stat-grid').innerHTML = [
+    {v: games.length, l: 'Games'},
+    {v: users.length, l: 'Users ever'},
+    {v: total + 'm', l: 'Playtime'},
+    {v: favs.length, l: 'Saved'},
+    {v: hist.length, l: 'History'},
+    {v: Math.floor(xp / 300) + 1, l: 'Your level'},
+  ].map(s => `<div class="astat"><div class="astat-v">${s.v}</div><div class="astat-l">${s.l}</div></div>`).join('');
+  let top = Object.entries(stats).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, t]) => ({g: DB.find(x => x.id === parseInt(id)), t})).filter(x => x.g);
+  document.getElementById('a-top-games').innerHTML = top.map(({g, t}) => `<div class="pbar"><span style="font-size:.83rem;font-weight:600;">${g.title}</span><span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--g);">${t}m</span></div>`).join('') || '<p style="color:var(--mu);font-size:.83rem;">No playtime yet.</p>';
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN — GAMES
+// ═══════════════════════════════════════════════════════
+async function renderDBTable() {
+  let games = await gamesAll();
+  let q = (document.getElementById('db-search')?.value || '').toLowerCase().trim();
+  if (q) games = games.filter(g => g.title.toLowerCase().includes(q) || String(g.id).includes(q) || (g.developer || '').toLowerCase().includes(q));
+  document.getElementById('db-tbody').innerHTML = games.map(g => `<tr>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--mu);">#${g.id}</td>
+    <td style="font-weight:600;font-size:.82rem;">${g.title}</td>
+    <td style="font-size:.78rem;color:var(--mu);">${g.developer || '—'}</td>
+    <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><a href="${g.url}" target="_blank" style="color:var(--b);font-size:.76rem;text-decoration:none;" onclick="event.stopPropagation()">${g.url}</a></td>
+    <td style="font-size:.73rem;color:var(--mu);">${parseTags(g).join(', ') || '—'}</td>
+    <td style="display:flex;gap:4px;">
+      <button class="btn btn-flat btn-sm" style="padding:3px 8px;" onclick="aQuickEdit(${g.id})">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit
+      </button>
+      <button class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="aDelById(${g.id})">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        Del
+      </button>
+    </td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--mu);padding:20px;font-size:.82rem;">No games found.</td></tr>';
+}
+async function aQuickEdit(id) {
+  let g = await gameById(id); if (!g) return;
+  let t = prompt(`Edit title (#${id}):`, g.title); if (t === null) return;
+  let u = prompt('Edit URL:', g.url); if (u === null) return;
+  let d = prompt('Edit developer:', g.developer || ''); if (d === null) return;
+  let desc = prompt('Edit description:', g.description || ''); if (desc === null) return;
+  g.title = t; g.url = u; g.developer = d; g.description = desc;
+  await gamePut(g); await loadGames(); renderDBTable(); toast(`Game #${id} updated.`, 'success'); await logAdd(`EDIT game #${id}`);
+}
+async function aDelById(id) { if (!confirm(`Delete game #${id}?`)) return; await gameDel(id); await loadGames(); renderDBTable(); toast(`Game #${id} deleted.`, 'admin'); await logAdd(`DELETE game #${id}`); }
+async function aWipe() { if (!confirm('Wipe the entire game database?')) return; await gamesClear(); DB = []; renderGrid([]); renderDBTable(); toast('Database wiped.', 'admin'); await logAdd('WIPE all games'); }
+async function aExport() { let g = await gamesAll(); let a = document.createElement('a'); a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(g, null, 2)); a.download = `ghusan_games_${Date.now()}.json`; a.click(); toast('Exported.', 'success'); }
+async function aImportPrompt() { let j = prompt('Paste JSON array:'); if (!j) return; try { let arr = JSON.parse(j); for (let g of arr) { delete g.id; await gamePut(g); } await loadGames(); toast(`Imported ${arr.length} games.`, 'success'); await logAdd(`IMPORT ${arr.length} games`); } catch (e) { toast('Invalid JSON.', 'err'); } }
+async function aBulkImport() {
+  let j = document.getElementById('bulk-in').value.trim(); if (!j) return;
+  try {
+    let arr = JSON.parse(j), count = 0;
+    for (let g of arr) { if (!g.title || !g.url) continue; delete g.id; await gamePut({title: g.title, url: g.url, image: g.image || '', developer: g.developer || '', description: g.description || '', tags: g.tags || [], lastUpdated: g.lastUpdated || new Date().toISOString().slice(0, 10)}); count++; }
+    await loadGames(); document.getElementById('bulk-in').value = ''; toast(`Imported ${count} games.`, 'success'); await logAdd(`BULK IMPORT ${count} games`);
+  } catch (e) { toast(`JSON error: ${e.message}`, 'err'); }
+}
+async function aBackup() { let g = await gamesAll(), u = await usersAll(), lb = await lbAll(); let a = document.createElement('a'); a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({games: g, users: u, leaderboard: lb, favs, hist, stats, crew, ratings, achievements, ts: Date.now()}, null, 2)); a.download = `ghusan_backup_${Date.now()}.json`; a.click(); toast('Backup saved.', 'success'); }
+async function aSeedDemos() {
+  let demos = [
+    {title:'2048',url:'https://play2048.co',developer:'Gabriele Cirulli',description:'Slide tiles to reach 2048.',tags:['Puzzle','Hot','Casual'],lastUpdated:'2024-01-01'},
+    {title:'Tetris',url:'https://tetris.com/play-tetris',developer:'The Tetris Company',description:'Classic block stacking.',tags:['Retro','Puzzle','Hot'],lastUpdated:'2024-01-01'},
+    {title:'Chess',url:'https://lichess.org',developer:'Lichess',description:'Play chess online or vs AI.',tags:['Strategy','New'],lastUpdated:'2024-01-01'},
+    {title:'Minesweeper',url:'https://minesweeper.online',developer:'Community',description:'Clear the field, avoid mines.',tags:['Puzzle','Casual'],lastUpdated:'2024-01-01'},
+    {title:'Pac-Man',url:'https://freepacman.org',developer:'Namco',description:'Classic arcade maze game.',tags:['Retro','Action','Hot'],lastUpdated:'2024-01-01'},
+    {title:'Snake',url:'https://snake.googlemaps.com',developer:'Google',description:'Grow without hitting yourself.',tags:['Retro','Casual'],lastUpdated:'2024-01-01'},
+    {title:'Wordle',url:'https://www.nytimes.com/games/wordle',developer:'NYT',description:'Guess the 5-letter word.',tags:['Puzzle','Casual','New'],lastUpdated:'2024-01-01'},
+  ];
+  for (let g of demos) { delete g.id; await gamePut(g); }
+  await loadGames(); toast(`Seeded ${demos.length} games.`, 'success'); await logAdd(`SEED ${demos.length} demos`);
+}
+async function aAddGame() {
+  let t = document.getElementById('ag-t').value.trim(), u = document.getElementById('ag-u').value.trim();
+  if (!t || !u) { toast('Title and URL are required.', 'err'); return; }
+  let tags = document.getElementById('ag-tg').value.split(',').map(x => x.trim()).filter(Boolean);
+  let cat = document.getElementById('ag-cat').value; if (cat && !tags.includes(cat)) tags.unshift(cat);
+  if (document.getElementById('ag-hot').checked && !tags.includes('Hot')) tags.push('Hot');
+  if (document.getElementById('ag-new').checked && !tags.includes('New')) tags.push('New');
+  await gamePut({title: t, url: u, image: document.getElementById('ag-i').value.trim(), developer: document.getElementById('ag-d').value.trim(), description: document.getElementById('ag-desc').value.trim(), tags, lastUpdated: new Date().toISOString().slice(0, 10)});
+  ['ag-t','ag-u','ag-i','ag-d','ag-tg','ag-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ag-cat').value = ''; document.getElementById('ag-hot').checked = false; document.getElementById('ag-new').checked = false;
+  await loadGames(); toast(`"${t}" added.`, 'success'); await logAdd(`ADD game: ${t}`);
+}
+async function aEditField() {
+  let id = parseInt(document.getElementById('eg-id').value), field = document.getElementById('eg-field').value, val = document.getElementById('eg-val').value.trim();
+  if (isNaN(id) || !val) { toast('Fill in the game ID and value.', 'err'); return; }
+  let g = await gameById(id); if (!g) { toast(`No game with ID #${id}.`, 'err'); return; }
+  let v = (field === 'tags') ? JSON.parse(val) : val;
+  await gameEdit(id, field, v); await loadGames(); toast(`Game #${id} updated.`, 'success'); await logAdd(`EDIT game #${id} field=${field}`);
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN — USER DATABASE
+// ═══════════════════════════════════════════════════════
+let selectedUID = null;
+async function renderUserDB() {
+  let users = await usersAll();
+  let q = (document.getElementById('udb-q')?.value || '').toLowerCase().trim();
+  if (q) users = users.filter(u => u.username.toLowerCase().includes(q) || u.uid.toLowerCase().includes(q));
+  users.sort((a, b) => new Date(b.lastSeen) - new Date(a.lastSeen));
+  let lbData = await lbAll(), lbMap = {};
+  lbData.forEach(e => { lbMap[e.uid] = e; });
+  document.getElementById('udb-count').innerText = `${users.length} account${users.length !== 1 ? 's' : ''} in the database`;
+  document.getElementById('udb-list').innerHTML = users.length ? users.map(u => {
+    let lb = lbMap[u.uid], xp = lb?.xp || 0, lv = Math.floor(xp / 300) + 1;
+    let av = AVATARS.find(a => a.id === u.avatar) || AVATARS[0];
+    let rolePill = u.banned ? `<span class="role-pill role-banned">Banned</span>` : u.role === 'admin' ? `<span class="role-pill role-admin">Admin</span>` : `<span class="role-pill role-user">Member</span>`;
+    return `<div class="u-card">
+      <div class="u-av">${av.svg}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="u-name">${u.username} ${rolePill}</div>
+        <div class="u-meta">
+          <span class="uid-chip">${u.uid}</span>
+          <span>LV${lv} · ${xp} XP · ${u.loginCount || 1} logins</span>
+          <span>Last seen ${new Date(u.lastSeen).toLocaleDateString()}</span>
+        </div>
+      </div>
+      <div class="u-actions">
+        <button class="btn btn-flat btn-sm" onclick="openUserPanel('${u.uid}')" title="View / Edit">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        ${u.banned ?
+          `<button class="btn btn-g btn-sm" onclick="unbanUser('${u.uid}')" title="Unban">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+           </button>` :
+          `<button class="btn btn-danger btn-sm" onclick="banUser('${u.uid}','${u.username}')" title="Ban">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+           </button>`}
+        <button class="btn btn-sm" style="background:rgba(255,107,67,.1);border:1px solid rgba(255,107,67,.25);color:#ff7043;" onclick="kickUser('${u.uid}','${u.username}')" title="Delete account">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('') : '<p style="color:var(--mu);font-size:.83rem;">No accounts found.</p>';
+}
+
+async function openUserPanel(uid) {
+  selectedUID = uid;
+  let u = await userGet(uid); if (!u) return;
+  let lbData = await lbAll(), lb = lbData.find(x => x.uid === uid);
+  let xp = lb?.xp || 0, lv = Math.floor(xp / 300) + 1;
+  let av = AVATARS.find(a => a.id === u.avatar) || AVATARS[0];
+  let wrap = document.getElementById('user-detail-wrap');
+  wrap.innerHTML = `
+    <div class="user-detail-panel glass">
+      <div style="padding:18px 18px 12px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;">User Detail</span>
+        <button class="x-btn" onclick="closeUserPanel()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div style="padding:18px;">
+        <!-- Avatar + name -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid ${u.banned ? 'rgba(255,60,95,.4)' : 'rgba(255,255,255,.08)'};display:flex;align-items:center;justify-content:center;">${av.svg.replace('width="18" height="18"','width="22" height="22"')}</div>
+          <div>
+            <div style="font-weight:700;font-size:1rem;">${u.username}</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:.67rem;color:var(--mu);margin-top:2px;">${u.uid}</div>
+            <div style="margin-top:4px;">${u.banned ? '<span class="role-pill role-banned">Banned</span>' : u.role === 'admin' ? '<span class="role-pill role-admin">Admin</span>' : '<span class="role-pill role-user">Member</span>'}</div>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px;">
+          <div class="astat"><div class="astat-v">LV${lv}</div><div class="astat-l">Level</div></div>
+          <div class="astat"><div class="astat-v">${xp}</div><div class="astat-l">XP</div></div>
+          <div class="astat"><div class="astat-v">${u.loginCount || 1}</div><div class="astat-l">Logins</div></div>
+          <div class="astat"><div class="astat-v">${new Date(u.firstSeen).toLocaleDateString()}</div><div class="astat-l">Joined</div></div>
+        </div>
+        <!-- Edit fields -->
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mu);font-weight:800;margin-bottom:8px;">Edit account</div>
+        <input class="inp" id="up-username" placeholder="New username" value="${u.username}">
+        <select class="inp" id="up-role">
+          <option value="user" ${u.role === 'user' ? 'selected' : ''}>Member</option>
+          <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Administrator</option>
+        </select>
+        <select class="inp" id="up-avatar">
+          ${AVATARS.map(a => `<option value="${a.id}" ${u.avatar === a.id ? 'selected' : ''}>${a.id}</option>`).join('')}
+        </select>
+        <input class="inp" id="up-xp" placeholder="Override XP" value="${xp}" type="number" min="0">
+        <button class="btn btn-g" style="width:100%;margin-bottom:8px;" onclick="saveUserEdits('${uid}')">Save changes</button>
+        <!-- Access / session -->
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mu);font-weight:800;margin:12px 0 8px;">Session & access</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          ${u.banned ?
+            `<button class="btn btn-g btn-sm" onclick="unbanUser('${uid}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Unban
+             </button>` :
+            `<button class="btn btn-danger btn-sm" onclick="banUser('${uid}','${u.username}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              Ban
+             </button>`}
+          <button class="btn btn-flat btn-sm" onclick="impersonateUser('${uid}','${u.username}','${u.avatar}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Access account
+          </button>
+          <button class="btn btn-flat btn-sm" onclick="resetUserXP('${uid}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.73-3.91"/></svg>
+            Reset XP
+          </button>
+          <button class="btn btn-sm" style="background:rgba(255,107,67,.1);border:1px solid rgba(255,107,67,.25);color:#ff7043;" onclick="kickUser('${uid}','${u.username}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Delete
+          </button>
+        </div>
+        <!-- History / note -->
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mu);font-weight:800;margin:12px 0 8px;">Admin note</div>
+        <textarea class="inp" id="up-note" placeholder="Internal note about this user…" style="height:64px;">${u.adminNote || ''}</textarea>
+        <button class="btn btn-flat btn-sm" style="width:100%;" onclick="saveUserNote('${uid}')">Save note</button>
+      </div>
+    </div>`;
+}
+function closeUserPanel() { document.getElementById('user-detail-wrap').innerHTML = ''; selectedUID = null; }
+
+async function saveUserEdits(uid) {
+  let u = await userGet(uid); if (!u) return;
+  let newName = document.getElementById('up-username').value.trim();
+  let newRole = document.getElementById('up-role').value;
+  let newAv = document.getElementById('up-avatar').value;
+  let newXP = parseInt(document.getElementById('up-xp').value) || 0;
+  if (!newName) { toast('Username cannot be empty.', 'err'); return; }
+  u.username = newName; u.role = newRole; u.avatar = newAv;
+  await userSave(u);
+  // update leaderboard
+  let lb = (await lbAll()).find(x => x.uid === uid);
+  if (lb) { lb.username = newName; lb.xp = newXP; lb.avatar = newAv; lb.role = newRole; await lbPut(lb); }
+  else await lbPut({uid, username: newName, xp: newXP, avatar: newAv, role: newRole, lastSeen: u.lastSeen});
+  await logAdd(`EDIT_USER: ${uid} name="${newName}" role="${newRole}" avatar="${newAv}" xp="${newXP}"`);
+  toast(`${newName}'s account updated.`, 'success');
+  renderUserDB(); openUserPanel(uid);
+}
+async function saveUserNote(uid) {
+  let u = await userGet(uid); if (!u) return;
+  u.adminNote = document.getElementById('up-note').value.trim();
+  await userSave(u); toast('Note saved.', 'success'); await logAdd(`NOTE_USER: ${uid}`);
+}
+async function banUser(uid, username) {
+  if (!confirm(`Ban ${username}? They won't be able to log in.`)) return;
+  let u = await userGet(uid); if (!u) return;
+  u.banned = true; await userSave(u);
+  // also set the global ban key if it's the current user
+  if (uid === curUID) await dbSet('ban', 'true');
+  await logAdd(`BAN: ${username} (${uid})`);
+  toast(`${username} has been banned.`, 'admin');
+  renderUserDB(); if (selectedUID === uid) openUserPanel(uid);
+}
+async function unbanUser(uid) {
+  let u = await userGet(uid); if (!u) return;
+  u.banned = false; await userSave(u);
+  if (uid === curUID) await dbSet('ban', null);
+  await logAdd(`UNBAN: ${u.username} (${uid})`);
+  toast(`${u.username} unbanned.`, 'success');
+  renderUserDB(); if (selectedUID === uid) openUserPanel(uid);
+}
+async function kickUser(uid, username) {
+  if (!confirm(`Permanently delete ${username}'s account? This cannot be undone.`)) return;
+  await storeDel('users', uid); await lbDel(uid);
+  await logAdd(`DELETE_USER: ${username} (${uid})`);
+  toast(`${username} deleted.`, 'admin');
+  closeUserPanel(); renderUserDB();
+}
+async function resetUserXP(uid) {
+  let lb = (await lbAll()).find(x => x.uid === uid);
+  if (!confirm(`Reset XP to 0 for this user?`)) return;
+  if (lb) { lb.xp = 0; await lbPut(lb); }
+  await logAdd(`RESET_XP: ${uid}`);
+  toast('XP reset to 0.', 'admin');
+  openUserPanel(uid);
+}
+async function impersonateUser(uid, username, avatar) {
+  if (!confirm(`Access ${username}'s account? You will be logged in as them.`)) return;
+  await dbSet('user', username); await dbSet('uid', uid); await dbSet('impersonating', curUID);
+  toast(`Now accessing ${username}'s account. Reload to apply.`, 'admin');
+  await logAdd(`IMPERSONATE: ${curUID} → ${uid} (${username})`);
+  closeM('admin-modal'); closeM('admin-modal');
+  setTimeout(() => location.reload(), 1200);
+}
+async function lookupByUID() {
+  let uid = document.getElementById('uid-lookup').value.trim().toUpperCase();
+  if (!uid) { toast('Enter a user ID.', 'err'); return; }
+  let u = await userGet(uid);
+  if (!u) { toast('No account found with that ID.', 'err'); return; }
+  openUserPanel(uid);
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN — OVERVIEW ACTIONS
+// ═══════════════════════════════════════════════════════
+async function aBroadcast() {
+  let m = prompt('Broadcast message:'); if (!m) return;
+  toast(`📢 ${m}`, 'admin'); notifs.unshift({msg: `📢 ${m}`, ts: Date.now()});
+  document.getElementById('notif-dot').style.display = 'block';
+  bcSend('broadcast_msg', {msg: m}); await logAdd(`BROADCAST: ${m}`);
+}
+async function aToggleMaint() {
+  let c = await dbGet('maint'); await dbSet('maint', c === 'true' ? null : 'true');
+  toast(`Maintenance ${c === 'true' ? 'disabled' : 'enabled'}.`, 'admin'); await logAdd('TOGGLE maintenance');
+}
+async function aSetMOTD() { let m = prompt('Message of the day (shown after login):'); if (m !== null) { await dbSet('motd', m); toast('MOTD set.', 'admin'); } }
+async function aForceSyncAll() { bcSend('games_updated'); bcSend('settings_updated'); toast('Sync signal sent to all tabs.', 'admin'); await logAdd('FORCE SYNC'); }
+
+// ═══════════════════════════════════════════════════════
+// ADMIN — LOG
+// ═══════════════════════════════════════════════════════
+async function renderLog() {
+  let logs = await logAll();
+  document.getElementById('log-body').textContent = logs.length ? logs.slice(-200).reverse().map(l => `[${new Date(l.ts).toLocaleString()}] ${l.msg}`).join('\n') : 'No entries yet.';
+}
+async function aClearLog() { await logClear(); document.getElementById('log-body').textContent = 'Cleared.'; toast('Log cleared.', 'admin'); }
+async function aExportLog() { let logs = await logAll(); let a = document.createElement('a'); a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(logs.map(l => `[${new Date(l.ts).toLocaleString()}] ${l.msg}`).join('\n')); a.download = `ghusan_log_${Date.now()}.txt`; a.click(); toast('Log exported.', 'success'); }
+
+// ═══════════════════════════════════════════════════════
+// DANGER ZONE
+// ═══════════════════════════════════════════════════════
+async function aClearPlayData() { if (!confirm('Clear all play data?')) return; stats = {}; favs = []; hist = []; ratings = {}; await dbSet('stats', {}); await dbSet('favs', []); await dbSet('hist', []); await dbSet('ratings', {}); toast('Play data cleared.', 'success'); renderGrid(DB); }
+async function aFullReset() {
+  if (!confirm('Full reset — this wipes everything including all games and accounts. Continue?')) return;
+  let db = await openDB();
+  ['sys','games','users','reviews','leaderboard','log'].forEach(s => { let tx = db.transaction(s,'readwrite'); tx.objectStore(s).clear(); });
+  setTimeout(() => location.reload(), 400);
+}
+</script>
+</body>
+</html>
